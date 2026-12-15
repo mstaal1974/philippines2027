@@ -42,9 +42,14 @@ npm run dev
 2. Under **Environment Variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY` and optionally `VITE_GOOGLE_MAPS_MAP_ID`.
 3. Click Deploy. Then put the production URL into the Supabase Site URL (step 1.3).
 
-## Before the trip: course data
+## Course data
 
-`src/data/courses.ts` holds **placeholder** par, stroke index, course rating and slope for all three courses. Replace these with the official scorecard values for the tees you’ll play, then set `verified: true`. The app shows a warning until you do.
+`src/data/courses.ts` holds the par and stroke index from each club's card. Three values are still missing, and the scorecard shows a warning until they're filled in:
+
+- **Vista and Mimosa:** course rating and slope. Until you add them, course handicap is just the player's handicap index.
+- **Hann Reserve:** stroke index. The current values are placeholders, so shots received per hole will be wrong until you replace them.
+
+When you add a missing value, remove it from that course's `unconfirmed` list.
 
 ## Editing the itinerary
 

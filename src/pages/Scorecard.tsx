@@ -135,7 +135,7 @@ function RoundCard(props: {
           <b>{c.name}</b>
           <span className="muted">{c.layout} · {c.tee} tees · CR {c.rating} / Slope {c.slope}</span>
         </div>
-        {!c.verified && <p className="warn">Par, stroke index, rating and slope are placeholders until checked against the club card.</p>}
+        {c.unconfirmed.length > 0 && <p className="warn">Still to confirm from the club card: {c.unconfirmed.join(', ')}.</p>}
       </div>
 
       <label className="playerpick">

@@ -8,49 +8,47 @@ export type Course = {
   slope: number
   par: number[] // 18 holes
   si: number[] // stroke index, 18 holes
-  /** Set to true once par / SI / rating / slope are checked against the club's scorecard. */
-  verified: boolean
+  /** Values still to be confirmed from the club's card, e.g. ['stroke index']. Empty once complete. */
+  unconfirmed: string[]
 }
 
-// ⚠️ PLACEHOLDER DATA — par, stroke index, rating and slope below are a generic
-// par-72 layout, NOT the real cards. Replace with each club's official
-// scorecard values before the trip, then set `verified: true`.
-const GENERIC_PAR = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5]
-const GENERIC_SI = [7, 3, 15, 11, 1, 9, 17, 5, 13, 8, 4, 16, 12, 2, 10, 18, 6, 14]
+// Where rating/slope are unknown we use rating = par and slope = 113 (neutral):
+// course handicap then equals the player's handicap index.
 
 export const courses: Record<string, Course> = {
   vista: {
     id: 'vista',
     name: 'The Vista Country Club',
     layout: '18 holes',
-    tee: 'Men’s',
+    tee: 'Blue / White',
     rating: 72,
-    slope: 125,
-    par: GENERIC_PAR,
-    si: GENERIC_SI,
-    verified: false,
+    slope: 113,
+    par: [4, 4, 5, 3, 4, 4, 3, 5, 4, 4, 3, 5, 4, 4, 5, 4, 3, 4],
+    si: [6, 10, 4, 8, 16, 2, 14, 18, 12, 13, 17, 15, 7, 3, 11, 5, 9, 1],
+    unconfirmed: ['course rating', 'slope'],
   },
   mimosa: {
     id: 'mimosa',
     name: 'Mimosa Plus Golf Course',
-    layout: 'Mountain View Course',
-    tee: 'Men’s',
+    layout: 'Mountainview Course',
+    tee: 'Gold / Blue / White',
     rating: 72,
-    slope: 125,
-    par: GENERIC_PAR,
-    si: GENERIC_SI,
-    verified: false,
+    slope: 113,
+    par: [5, 3, 4, 4, 5, 3, 4, 3, 4, 5, 4, 4, 5, 3, 4, 3, 4, 5],
+    si: [3, 13, 5, 11, 9, 17, 1, 15, 7, 6, 12, 10, 2, 18, 4, 16, 14, 8],
+    unconfirmed: ['course rating', 'slope'],
   },
   hann: {
     id: 'hann',
     name: 'Hann Reserve',
-    layout: 'Dragon’s Landing',
-    tee: 'Men’s',
-    rating: 72,
-    slope: 125,
-    par: GENERIC_PAR,
-    si: GENERIC_SI,
-    verified: false,
+    layout: 'Dragon’s Landing · 7,255 yds',
+    tee: '72·M',
+    rating: 74.7,
+    slope: 143,
+    par: [4, 4, 5, 4, 3, 5, 4, 3, 4, 4, 4, 3, 4, 5, 4, 3, 5, 4],
+    // ⚠️ Placeholder stroke index — not on the card supplied. Replace with the club's values.
+    si: [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18],
+    unconfirmed: ['stroke index'],
   },
 }
 
