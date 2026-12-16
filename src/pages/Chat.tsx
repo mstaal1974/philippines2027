@@ -98,9 +98,9 @@ export default function Chat() {
             <div key={m.id}>
               {sep && <div className="daysep">{d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</div>}
               <div className={`msg ${mine ? 'mine' : ''}`}>
-                {!mine && <span className="avatar sm" style={{ background: colorOf(m.user_id) }}>{initials(who)}</span>}
+                <span className="avatar sm" style={{ background: colorOf(m.user_id) }}>{initials(who)}</span>
                 <div className="bubble" onDoubleClick={() => (mine || isAdmin) && remove(m.id)}>
-                  {!mine && <b className="who" style={{ color: colorOf(m.user_id) }}>{nameOf(who)}</b>}
+                  <b className="who" style={{ color: colorOf(m.user_id) }}>{nameOf(who)}</b>
                   {m.lat != null && m.lng != null && <LocationCard lat={m.lat} lng={m.lng} />}
                   {m.body && <p>{m.body}</p>}
                   <time>{d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
