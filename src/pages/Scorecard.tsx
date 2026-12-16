@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, type Score } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
@@ -7,6 +7,7 @@ import { rounds } from '../data/courses'
 import { courseHandicap, strokesOnHole, cardTotals, stablefordPoints } from '../lib/handicap'
 import { Icon } from '../components/Icon'
 import { QuickHandicap } from '../components/Welcome'
+import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
 
 type Grid = Record<string, (number | null)[]> // key `${player}:${round}` → 18 holes
 
@@ -23,6 +24,17 @@ export default function Scorecard() {
   const [playerId, setPlayerId] = useState(session!.user.id)
   const [hole, setHole] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const sheet = useTeeSheet()
+  const myGroup = tab === 'board' ? null : sheet.groupOf(tab, session!.user.id)
+  const [mode, setMode] = useState<'group' | 'card'>('group')
+  const groupMode = Boolean(myGroup) && mode === 'group'
+
+  // Groups starting on the back nine open on hole 10 until the first score goes in.
+  useEffect(() => {
+    if (!myGroup || tab === 'board') return
+    const started = myGroup.players.some(p => (grid[key(p, tab)] ?? []).some(s => s != null))
+    if (!started) setHole(myGroup.start_hole - 1)
+  }, [myGroup?.group_no, myGroup?.start_hole, tab])
 
   useEffect(() => {
     const apply = (rows: Score[]) =>
@@ -52,15 +64,15 @@ export default function Scorecard() {
     }
   }, [])
 
-  const setStrokes = async (roundNo: number, h: number, strokes: number | null) => {
-    const k = key(playerId, roundNo)
+  const setStrokes = async (pid: string, roundNo: number, h: number, strokes: number | null) => {
+    const k = key(pid, roundNo)
     setGrid(g => {
       const arr = [...(g[k] ?? empty())]
       arr[h] = strokes
       return { ...g, [k]: arr }
     })
     const { error } = await supabase.from('scores').upsert({
-      player_id: playerId,
+      player_id: pid,
       round_no: roundNo,
       hole: h + 1,
       strokes,
@@ -86,8 +98,19 @@ export default function Scorecard() {
         </button>
       </div>
 
+      {tab !== 'board' && <TeeBanner roundNo={tab} group={myGroup} mode={mode} setMode={setMode} />}
+
       {tab === 'board' ? (
         <Leaderboard grid={grid} />
+      ) : groupMode && myGroup ? (
+        <GroupCard
+          roundNo={tab}
+          group={myGroup}
+          strokesFor={pid => grid[key(pid, tab)] ?? empty()}
+          hole={hole}
+          setHole={setHole}
+          onChange={(pid, h, s) => setStrokes(pid, tab, h, s)}
+        />
       ) : (
         <RoundCard
           roundNo={tab}
@@ -96,12 +119,102 @@ export default function Scorecard() {
           setPlayerId={setPlayerId}
           hole={hole}
           setHole={setHole}
-          onChange={(h, s) => setStrokes(tab, h, s)}
+          onChange={(h, s) => setStrokes(playerId, tab, h, s)}
           members={members}
           byId={byId}
         />
       )}
       {error && <p className="error" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+function TeeBanner(props: { roundNo: number; group: Group | null; mode: 'group' | 'card'; setMode: (m: 'group' | 'card') => void }) {
+  const { roundNo, group, mode, setMode } = props
+  const { byId } = useMembers()
+  return (
+    <div className="panel teebanner">
+      {group ? (
+        <>
+          <div className="teehead">
+            <b>Group {group.group_no} · {fmtTeeTime(group.tee_time)}</b>
+            <Link className="link" to={`/tee-times/${roundNo}`}>Tee sheet</Link>
+          </div>
+          <small className="muted">
+            Hole {group.start_hole} start · {group.players.map(p => nameOf(byId[p]).split(' ')[0]).join(', ')}
+          </small>
+          <div className="seg small">
+            <button className={mode === 'group' ? 'on' : ''} onClick={() => setMode('group')}>Score my group</button>
+            <button className={mode === 'card' ? 'on' : ''} onClick={() => setMode('card')}>Full card</button>
+          </div>
+        </>
+      ) : (
+        <div className="teehead">
+          <span className="muted">You’re not in a group for this round yet.</span>
+          <Link className="link" to={`/tee-times/${roundNo}`}>Tee sheet</Link>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function GroupCard(props: {
+  roundNo: number
+  group: Group
+  strokesFor: (pid: string) => (number | null)[]
+  hole: number
+  setHole: (h: number) => void
+  onChange: (pid: string, hole: number, strokes: number | null) => void
+}) {
+  const { roundNo, group, strokesFor, hole, setHole, onChange } = props
+  const { byId } = useMembers()
+  const c = rounds[roundNo - 1].course
+  const par = c.par[hole]
+  const lastHole = (group.start_hole + 16) % 18 // hole index the group finishes on
+
+  return (
+    <div className="holecard panel">
+      <div className="holenav">
+        <button className="iconbtn" onClick={() => setHole((hole + 17) % 18)} aria-label="Previous hole"><Icon name="left" /></button>
+        <div className="holeinfo">
+          <span className="holeno">Hole {hole + 1}</span>
+          <span className="muted">Par {par} · SI {c.si[hole]}</span>
+        </div>
+        <button className="iconbtn" onClick={() => setHole((hole + 1) % 18)} aria-label="Next hole"><Icon name="right" /></button>
+      </div>
+
+      <ul className="grouprows">
+        {group.players.map(pid => {
+          const p = byId[pid]
+          const ch = courseHandicap(p?.handicap_index, c)
+          const strokes = strokesFor(pid)
+          const cur = strokes[hole]
+          const rec = strokesOnHole(ch, c.si[hole])
+          const total = cardTotals(c, ch, strokes)
+          const bump = (d: number) => onChange(pid, hole, cur == null ? par : Math.max(1, Math.min(20, cur + d)))
+          return (
+            <li key={pid}>
+              <span className="avatar sm" style={{ background: colorOf(pid) }}>{initials(p)}</span>
+              <span className="grow gname">
+                <b>{nameOf(p)}</b>
+                <small className="muted">
+                  CH {ch}{rec > 0 ? ` · ${'•'.repeat(rec)}` : ''} · {total.points} pts
+                </small>
+              </span>
+              <button className="iconbtn" onClick={() => bump(-1)} aria-label={`${nameOf(p)} one fewer`}><Icon name="minus" /></button>
+              <button className={`gstrokes ${scoreClass(cur, par)}`} onClick={() => cur == null ? onChange(pid, hole, par) : onChange(pid, hole, null)}
+                aria-label={cur == null ? `Set ${nameOf(p)} to par` : `Clear ${nameOf(p)}`}>
+                {cur ?? '–'}
+              </button>
+              <button className="iconbtn" onClick={() => bump(1)} aria-label={`${nameOf(p)} one more`}><Icon name="plus" /></button>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="holefoot">
+        <span className="small muted">• shot · tap score to clear</span>
+        <button className="btn primary sm" onClick={() => setHole((hole + 1) % 18)} disabled={hole === lastHole}>Next hole</button>
+      </div>
     </div>
   )
 }

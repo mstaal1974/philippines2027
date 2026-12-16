@@ -58,6 +58,29 @@ To set it up:
 
 Admin rights can only be given in SQL. Nobody can make themselves admin from the app.
 
+## Tee times & groups
+
+Run `supabase/migrations/0003_teetimes_push.sql` in the Supabase SQL Editor (after `0002`).
+
+As admin, go to **Me → Admin → Set tee times & groups**. For each round:
+
+1. **Add group.** Each new group defaults to 10 minutes after the previous one.
+2. Set its tee time and starting hole (1 or 10), and add notes if you like.
+3. Add up to four players.
+4. **Notify everyone.** Each person gets a push notification telling them their group and tee time.
+
+Players see their group and tee time on that day's itinerary card and at the top of the scorecard. **Score my group** lets the marker enter every player's score for a hole on one screen. **Full card** switches back to one player's 18-hole card.
+
+## Push notifications
+
+New chat messages and shared locations notify everyone except the sender. Publishing a tee sheet notifies the whole group.
+
+1. Generate keys with `npx web-push generate-vapid-keys`.
+2. In Vercel, add `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, then redeploy. The private key is server-only, so never give it a `VITE_` or `NEXT_PUBLIC_` prefix. Sending also needs `SUPABASE_SERVICE_ROLE_KEY`.
+3. Each person turns notifications on under **Me → Notifications**.
+   - **iPhone:** first add the app to the Home Screen (Share → Add to Home Screen) and open it from there. iOS only allows web push for home-screen apps.
+   - **Android/desktop:** works straight from the browser.
+
 ## Course data
 
 `src/data/courses.ts` holds the par and stroke index from each club's card. Three values are still missing, and the scorecard shows a warning until they're filled in:

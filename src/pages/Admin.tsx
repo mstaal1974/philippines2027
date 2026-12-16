@@ -77,6 +77,8 @@ export default function Admin() {
       <header className="pagehead"><h1>Admin</h1></header>
       {status && <p className="panel small" role="status">{status}</p>}
 
+      <Link className="btn primary" to="/tee-times/1">⛳ Set tee times &amp; groups</Link>
+
       <form className="panel form" onSubmit={invite}>
         <h2 className="h-sm">Invite someone</h2>
         <label htmlFor="inv">Their email</label>

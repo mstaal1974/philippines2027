@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
+import PushToggle from '../components/PushToggle'
 
 export default function Profile() {
   const { session } = useAuth()
@@ -48,6 +49,8 @@ export default function Profile() {
         <button className="btn primary">Save</button>
         {saved && <p className="muted" role="status">{saved}</p>}
       </form>
+
+      <PushToggle />
 
       <section className="panel">
         <h2 className="h-sm">The touring party</h2>

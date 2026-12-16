@@ -1,9 +1,14 @@
 import { Link } from 'react-router-dom'
 import { days, trip, mapsDirectionsUrl, type Day } from '../data/itinerary'
 import { Icon } from '../components/Icon'
+import { useAuth } from '../lib/auth'
+import { useMembers, nameOf } from '../lib/members'
+import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
 
 export default function Itinerary() {
   const today = new Date().toISOString().slice(0, 10)
+  const { session } = useAuth()
+  const sheet = useTeeSheet()
   return (
     <div className="itinerary">
       <header className="hero" style={{ backgroundImage: `url(${trip.cover})` }}>
@@ -38,13 +43,14 @@ export default function Itinerary() {
         </div>
       </section>
 
-      {days.map(d => <DayCard key={d.id} d={d} />)}
+      {days.map(d => <DayCard key={d.id} d={d} group={d.round ? sheet.groupOf(d.round.no, session!.user.id) : null} />)}
       <p className="foot muted">Plans may change — check the chat for updates.</p>
     </div>
   )
 }
 
-function DayCard({ d }: { d: Day }) {
+function DayCard({ d, group }: { d: Day; group: Group | null }) {
+  const { byId } = useMembers()
   return (
     <article className={`daycard ${d.round ? 'is-golf' : ''}`} id={d.id}>
       <div className="daycard-photo" style={{ backgroundImage: `url(${d.image})` }}>
@@ -94,6 +100,23 @@ function DayCard({ d }: { d: Day }) {
               <figure key={p.src}><i style={{ backgroundImage: `url(${p.src})` }} /><figcaption>{p.caption}</figcaption></figure>
             ))}
           </div>
+        )}
+        {d.round && (
+          <Link className="panel teeline" to={`/tee-times/${d.round.no}`}>
+            {group ? (
+              <>
+                <span className="teetime">{fmtTeeTime(group.tee_time)}</span>
+                <span className="grow">
+                  <b>Your group {group.group_no}</b> · hole {group.start_hole} start
+                  <br />
+                  <small className="muted">{group.players.map(p => nameOf(byId[p]).split(' ')[0]).join(', ')}</small>
+                </span>
+              </>
+            ) : (
+              <span className="grow muted">Tee times and groups — tap to view</span>
+            )}
+            <Icon name="right" size={18} />
+          </Link>
         )}
         {d.round && (
           <Link className="btn primary" to={`/scores/${d.round.no}`}>Open round {d.round.no} scorecard</Link>

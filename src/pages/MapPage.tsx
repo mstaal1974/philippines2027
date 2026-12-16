@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import { MAPS_KEY, MAP_ID, getPosition, geoError, directionsUrl, timeAgo } from '../lib/geo'
 import { days, mapsSearchUrl } from '../data/itinerary'
+import { notify } from '../lib/push'
 
 const ANGELES = { lat: 15.16, lng: 120.59 }
 const SHARE_KEY = 'share-live-location'
@@ -71,8 +72,13 @@ export default function MapPage() {
     setStatus('Finding you…')
     try {
       const pos = await getPosition()
-      const { error } = await supabase.from('messages').insert({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+      const { data, error } = await supabase
+        .from('messages')
+        .insert({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        .select('id')
+        .single()
       setStatus(error ? error.message : 'Location sent to the group chat.')
+      if (data) notify({ type: 'message', messageId: data.id }).catch(() => {})
     } catch (e) {
       setStatus((e as Error).message)
     }

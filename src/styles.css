@@ -236,3 +236,22 @@ label { font-size: 14px; color: var(--soft); }
 .quickhcp input { flex: 1; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 .msg.mine .who { text-align: right; }
+
+/* ── Tee times & group scoring ── */
+.teegroup { display: grid; gap: 8px; }
+.teegroup.mine { outline: 2px solid var(--acc); }
+.teehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.teehead b { font-family: Archivo; font-size: 18px; }
+.teetime { font-family: Archivo; font-weight: 900; font-size: 22px; color: var(--acc); }
+.teeedit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.teeedit label { display: grid; gap: 4px; }
+.danger-link { color: #ffb4a1; }
+.teebanner { display: grid; gap: 8px; }
+.grouprows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.grouprows li { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 14px; background: rgba(0,0,0,.2); }
+.gname { display: grid; line-height: 1.25; }
+.gname b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gname small { font-size: 12px; }
+.gstrokes { width: 52px; height: 52px; flex: none; border-radius: 14px; border: 2px solid var(--line); background: rgba(0,0,0,.25); font-family: Archivo; font-weight: 900; font-size: 26px; cursor: pointer; }
+.pushpanel { display: grid; gap: 4px; }
+.teeline { display: flex; align-items: center; gap: 12px; text-decoration: none; background: rgba(0,0,0,.2); }

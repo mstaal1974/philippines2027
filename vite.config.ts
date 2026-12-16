@@ -23,6 +23,8 @@ export default defineConfig(({ mode }) => {
   // avoid Vercel's warning about public-prefixed variables containing "KEY".
   const mapsKey = pick('GOOGLE_MAPS_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY')
   const mapId = pick('GOOGLE_MAPS_MAP_ID', 'VITE_GOOGLE_MAPS_MAP_ID')
+  // Web push public key (safe to publish). The private key stays server-side.
+  const vapidPublic = pick('VAPID_PUBLIC_KEY', 'VITE_VAPID_PUBLIC_KEY')
 
   return {
     plugins: [react()],
@@ -31,6 +33,7 @@ export default defineConfig(({ mode }) => {
       __SUPABASE_ANON_KEY__: JSON.stringify(key),
       __GOOGLE_MAPS_API_KEY__: JSON.stringify(mapsKey),
       __GOOGLE_MAPS_MAP_ID__: JSON.stringify(mapId),
+      __VAPID_PUBLIC_KEY__: JSON.stringify(vapidPublic),
     },
   }
 })

@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import { getPosition, staticMapUrl, pinUrl, directionsUrl } from '../lib/geo'
 import { Icon } from '../components/Icon'
+import { notify } from '../lib/push'
 
 export default function Chat() {
   const { session } = useAuth()
@@ -46,6 +47,7 @@ export default function Chat() {
     const { data, error } = await supabase.from('messages').insert(row).select().single()
     if (error) throw error
     setMessages(m => (m.some(x => x.id === data.id) ? m : [...m, data as Message]))
+    notify({ type: 'message', messageId: data.id }).catch(() => {}) // best effort
   }
 
   const send = async (e: FormEvent) => {
