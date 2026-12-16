@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import PushToggle from '../components/PushToggle'
+import ChangePassword from '../components/ChangePassword'
 
 export default function Profile() {
   const { session } = useAuth()
@@ -51,6 +52,8 @@ export default function Profile() {
       </form>
 
       <PushToggle />
+
+      <ChangePassword />
 
       <section className="panel">
         <h2 className="h-sm">The touring party</h2>

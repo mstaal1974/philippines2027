@@ -15,6 +15,7 @@ import Docs from './pages/Docs'
 import Polls from './pages/Polls'
 import { Icon } from './components/Icon'
 import Welcome, { useNeedsWelcome } from './components/Welcome'
+import ChangePassword from './components/ChangePassword'
 
 export default function App() {
   const { session, loading } = useAuth()
@@ -22,6 +23,7 @@ export default function App() {
   if (!supabaseConfigured) return <SetupNotice />
   if (loading) return <div className="splash"><div className="spinner" /></div>
   if (!session) return <SignIn />
+  if (session.user.user_metadata?.must_change_password) return <ChangePassword forced />
 
   return (
     <MembersProvider>

@@ -32,3 +32,29 @@ export async function requireAdmin(request: Request): Promise<Caller | Response>
 
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+
+/** Service-role client without a caller, for public endpoints (e.g. joining with the tour password). */
+export function serviceClient() {
+  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.VITE_SUPABASE_URL
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !serviceKey) return null
+  return createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
+}
+
+/** The shared password new members join with. Server-only: never prefix with VITE_/NEXT_PUBLIC_. */
+export const joinPassword = () => process.env.TOUR_JOIN_PASSWORD ?? ''
+
+/** Create a member who must change the tour password on first sign-in. */
+export async function createMember(admin: SupabaseClient, email: string) {
+  return admin.auth.admin.createUser({
+    email,
+    password: joinPassword(),
+    email_confirm: true,
+    user_metadata: { must_change_password: true },
+  })
+}
+
+export const isEmail = (s: unknown): s is string => typeof s === 'string' && /^\S+@\S+\.\S+$/.test(s)
+
+// Small delay on failed attempts to slow down password guessing.
+export const slow = () => new Promise(r => setTimeout(r, 800))

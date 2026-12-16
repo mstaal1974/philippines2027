@@ -42,6 +42,20 @@ npm run dev
 2. Under **Environment Variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `GOOGLE_MAPS_API_KEY` and optionally `GOOGLE_MAPS_MAP_ID`.
 3. Click Deploy. Then put the production URL into the Supabase Site URL (step 1.3).
 
+## Signing in: tour password
+
+Members sign in with their email and a password. There are no emails or codes.
+
+- **Joining:** on the sign-in screen, enter your email and the shared **tour password**. `api/join` checks the tour password on the server and creates the account. You then have to choose your own password, and after that you set your name and handicap.
+- **Afterwards:** sign in with your email and your own password. You can change it any time on the **Me** tab.
+- **Forgotten password:** an admin taps **Reset password** on the Admin screen. That sets it back to the tour password, and the member chooses a new one at their next sign-in.
+
+Setup:
+
+1. In Vercel, add `TOUR_JOIN_PASSWORD`, then redeploy. Make it something people can't guess, and share it only in your group chat. It's server-only, so never give it a `VITE_` or `NEXT_PUBLIC_` prefix.
+2. In Supabase → **Authentication → Sign In / Providers**, turn **off** "Allow new users to sign up". New accounts can then only be created through the tour-password check. Keep the **Email** provider enabled.
+3. Anyone who signed up earlier with an email code should set a password now under **Me → Change password**. Otherwise, reset them from the Admin screen.
+
 ## Admin
 
 Admins see an **Admin: manage members** button on the Me tab. On the Admin screen they can invite people by email, edit anyone's name and handicap, remove members, and delete any chat message. In the chat, admins can also double-tap any message to delete it.

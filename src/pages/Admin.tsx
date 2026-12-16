@@ -41,12 +41,12 @@ export default function Admin() {
       </div>
     )
 
-  const invite = async (e: FormEvent) => {
+  const addMember = async (e: FormEvent) => {
     e.preventDefault()
-    setStatus('Sending invite…')
+    setStatus('Adding…')
     try {
-      await callAdmin('invite', { email: email.trim() })
-      setStatus(`Invite sent to ${email.trim()}.`)
+      await callAdmin('add-member', { email: email.trim() })
+      setStatus(`${email.trim()} added. They sign in with the tour password and choose their own.`)
       setEmail('')
     } catch (err) {
       setStatus((err as Error).message)
@@ -60,6 +60,17 @@ export default function Admin() {
       await callAdmin('remove-member', { userId: p.id })
       setStatus(`${nameOf(p)} removed.`)
       refresh()
+    } catch (err) {
+      setStatus((err as Error).message)
+    }
+  }
+
+  const resetPassword = async (p: Profile) => {
+    if (!confirm(`Reset ${nameOf(p)}’s password to the tour password? They’ll choose a new one when they next sign in.`)) return
+    setStatus(`Resetting ${nameOf(p)}…`)
+    try {
+      await callAdmin('reset-password', { userId: p.id })
+      setStatus(`${nameOf(p)} can now sign in with the tour password.`)
     } catch (err) {
       setStatus((err as Error).message)
     }
@@ -79,13 +90,13 @@ export default function Admin() {
 
       <Link className="btn primary" to="/tee-times/1">⛳ Set tee times &amp; groups</Link>
 
-      <form className="panel form" onSubmit={invite}>
-        <h2 className="h-sm">Invite someone</h2>
+      <form className="panel form" onSubmit={addMember}>
+        <h2 className="h-sm">Add a member</h2>
         <label htmlFor="inv">Their email</label>
         <input id="inv" type="email" inputMode="email" required placeholder="mate@example.com"
           value={email} onChange={e => setEmail(e.target.value)} />
-        <button className="btn primary">Send invite</button>
-        <p className="muted small">Works even with sign-ups turned off in Supabase.</p>
+        <button className="btn primary">Add member</button>
+        <p className="muted small">Anyone with the tour password can also join themselves from the sign-in screen.</p>
       </form>
 
       <section className="panel">
@@ -93,7 +104,7 @@ export default function Admin() {
         <div className="adminlist">
           {members.map(m => (
             <MemberRow key={m.id} p={m} isMe={m.id === session!.user.id} onSaved={refresh}
-              onRemove={() => removeMember(m)} onStatus={setStatus} />
+              onRemove={() => removeMember(m)} onReset={() => resetPassword(m)} onStatus={setStatus} />
           ))}
         </div>
         <p className="muted small">To fix someone’s score, open Scores and pick them from the player list.</p>
@@ -123,8 +134,8 @@ export default function Admin() {
   )
 }
 
-function MemberRow(props: { p: Profile; isMe: boolean; onSaved: () => void; onRemove: () => void; onStatus: (s: string) => void }) {
-  const { p, isMe, onSaved, onRemove, onStatus } = props
+function MemberRow(props: { p: Profile; isMe: boolean; onSaved: () => void; onRemove: () => void; onReset: () => void; onStatus: (s: string) => void }) {
+  const { p, isMe, onSaved, onRemove, onReset, onStatus } = props
   const [name, setName] = useState(p.display_name)
   const [hcp, setHcp] = useState(p.handicap_index?.toString() ?? '')
   const dirty = name !== p.display_name || hcp !== (p.handicap_index?.toString() ?? '')
@@ -147,6 +158,7 @@ function MemberRow(props: { p: Profile; isMe: boolean; onSaved: () => void; onRe
       <div className="adminactions">
         {p.is_admin && <small className="badge">Admin</small>}
         <button className="btn sm primary" disabled={!dirty} onClick={save}>Save</button>
+        {!isMe && <button className="btn sm ghost" onClick={onReset}>Reset password</button>}
         {!isMe && <button className="btn sm ghost danger" onClick={onRemove}>Remove</button>}
       </div>
     </div>

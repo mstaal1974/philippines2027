@@ -4,33 +4,35 @@ import { trip } from '../data/itinerary'
 
 export default function SignIn() {
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [sent, setSent] = useState(false)
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const standalone =
-    window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 
-  const send = async (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
-    })
-    setBusy(false)
-    if (error) setError(error.message)
-    else setSent(true)
-  }
+    const creds = { email: email.trim().toLowerCase(), password }
+    try {
+      const first = await supabase.auth.signInWithPassword(creds)
+      if (!first.error) return
 
-  const verify = async (e: FormEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    setError(null)
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
-    setBusy(false)
-    if (error) setError(error.message)
+      // Not a member yet? Joining with the tour password creates the account.
+      const res = await fetch('/api/join', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(creds),
+      })
+      const out = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(out.error === 'wrong_password' ? 'Email or password is incorrect.' : out.error ?? 'Something went wrong.')
+        return
+      }
+      const second = await supabase.auth.signInWithPassword(creds)
+      if (second.error) setError(second.error.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -42,28 +44,19 @@ export default function SignIn() {
           <em>golf tour</em>
         </h1>
 
-        {!sent ? (
-          <form onSubmit={send}>
-            <label htmlFor="email">Sign in with your email</label>
-            <input id="email" type="email" inputMode="email" autoComplete="email" required placeholder="you@example.com"
-              value={email} onChange={e => setEmail(e.target.value)} />
-            <button className="btn primary" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in code'}</button>
-          </form>
-        ) : (
-          <form onSubmit={verify}>
-            <p className="muted">
-              We’ve emailed a code to <b>{email}</b>. Type it below.
-              {standalone && ' Don’t tap the link in the email: it opens your browser instead of this app.'}
-            </p>
-            <label htmlFor="code">Sign-in code</label>
-            <input id="code" autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" required
-              placeholder="123456" value={code} onChange={e => setCode(e.target.value)} />
-            <button className="btn primary" disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button>
-            <button type="button" className="btn ghost" onClick={() => { setSent(false); setCode('') }}>
-              Use a different email
-            </button>
-          </form>
-        )}
+        <form onSubmit={submit}>
+          <label htmlFor="email">Email</label>
+          <input id="email" type="email" inputMode="email" autoComplete="username" required placeholder="you@example.com"
+            value={email} onChange={e => setEmail(e.target.value)} />
+          <label htmlFor="password">Password</label>
+          <input id="password" type="password" autoComplete="current-password" required
+            value={password} onChange={e => setPassword(e.target.value)} />
+          <button className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        </form>
+        <p className="muted small signin-help">
+          First time? Use your email and the tour password from the group chat. You’ll choose your own password next.
+          Forgotten it? Ask the tour admin to reset it.
+        </p>
         {error && <p className="error" role="alert">{error}</p>}
       </div>
     </div>

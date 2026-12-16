@@ -304,3 +304,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 .pollopt:disabled { cursor: default; }
 .voters { display: block; padding: 2px 4px 0; font-size: 12px; }
 .itinerary > .toppad:first-child { padding-top: calc(var(--safe-t) + 16px); padding-bottom: 16px; }
+.signin-help { margin: 14px 0 0; } .signin form label { margin-top: 4px; }
+.adminactions { flex-wrap: wrap; }
