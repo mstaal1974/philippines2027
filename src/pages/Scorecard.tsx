@@ -6,6 +6,7 @@ import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import { rounds } from '../data/courses'
 import { courseHandicap, strokesOnHole, cardTotals, stablefordPoints } from '../lib/handicap'
 import { Icon } from '../components/Icon'
+import { QuickHandicap } from '../components/Welcome'
 
 type Grid = Record<string, (number | null)[]> // key `${player}:${round}` → 18 holes
 
@@ -150,7 +151,7 @@ function RoundCard(props: {
           <b>CH {hcp}</b>
         </span>
       </label>
-      {player?.handicap_index == null && <p className="muted small">No handicap index set — add one on the Me tab.</p>}
+      {player && player.handicap_index == null && <QuickHandicap playerId={playerId} />}
 
       <div className="holecard panel">
         <div className="holenav">

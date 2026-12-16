@@ -2,19 +2,23 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { supabase, type Profile } from './supabase'
 import { useAuth } from './auth'
 
-type Members = { members: Profile[]; byId: Record<string, Profile>; me: Profile | null; refresh: () => void }
-const MembersContext = createContext<Members>({ members: [], byId: {}, me: null, refresh: () => {} })
+type Members = { members: Profile[]; byId: Record<string, Profile>; me: Profile | null; loaded: boolean; refresh: () => void }
+const MembersContext = createContext<Members>({ members: [], byId: {}, me: null, loaded: false, refresh: () => {} })
 
 export function MembersProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth()
   const [members, setMembers] = useState<Profile[]>([])
+  const [loaded, setLoaded] = useState(false)
 
-  const refresh = () => {
-    supabase
+  const refresh = async () => {
+    let res: { data: unknown[] | null; error: unknown } = await supabase
       .from('profiles')
       .select('id, display_name, handicap_index, home_city, is_admin')
       .order('display_name')
-      .then(({ data }) => data && setMembers(data as Profile[]))
+    // Before 0002_admin.sql is run there is no is_admin column: load without it.
+    if (res.error) res = await supabase.from('profiles').select('id, display_name, handicap_index, home_city').order('display_name')
+    if (res.data) setMembers((res.data as Profile[]).map(p => ({ ...p, is_admin: Boolean(p.is_admin) })))
+    setLoaded(true)
   }
 
   useEffect(() => {
@@ -31,7 +35,7 @@ export function MembersProvider({ children }: { children: ReactNode }) {
 
   const byId = Object.fromEntries(members.map(m => [m.id, m]))
   const me = session ? byId[session.user.id] ?? null : null
-  return <MembersContext.Provider value={{ members, byId, me, refresh }}>{children}</MembersContext.Provider>
+  return <MembersContext.Provider value={{ members, byId, me, loaded, refresh }}>{children}</MembersContext.Provider>
 }
 
 export const useMembers = () => useContext(MembersContext)

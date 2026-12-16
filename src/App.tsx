@@ -1,6 +1,6 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/auth'
-import { MembersProvider } from './lib/members'
+import { MembersProvider, useMembers } from './lib/members'
 import { supabaseConfigured } from './lib/supabase'
 import SignIn from './pages/SignIn'
 import Itinerary from './pages/Itinerary'
@@ -10,6 +10,7 @@ import MapPage from './pages/MapPage'
 import Profile from './pages/Profile'
 import Admin from './pages/Admin'
 import { Icon } from './components/Icon'
+import Welcome, { useNeedsWelcome } from './components/Welcome'
 
 export default function App() {
   const { session, loading } = useAuth()
@@ -20,6 +21,19 @@ export default function App() {
 
   return (
     <MembersProvider>
+      <Shell />
+    </MembersProvider>
+  )
+}
+
+function Shell() {
+  const { me, loaded } = useMembers()
+  const needsWelcome = useNeedsWelcome()
+  if (!loaded) return <div className="splash"><div className="spinner" /></div>
+  if (!me) return <NoProfile />
+  if (needsWelcome) return <Welcome />
+
+  return (
       <div className="shell">
         <main className="view">
           <Routes>
@@ -41,7 +55,21 @@ export default function App() {
           <NavLink to="/me"><Icon name="user" />Me</NavLink>
         </nav>
       </div>
-    </MembersProvider>
+  )
+}
+
+function NoProfile() {
+  return (
+    <div className="center-card">
+      <h1>Profile not found</h1>
+      <p>
+        Your account has no profile row. This happens if you signed up before running{' '}
+        <code>supabase/migrations/0001_init.sql</code>. Run this in Supabase → SQL Editor, then reload:
+      </p>
+      <pre className="panel small">{`insert into public.profiles (id, display_name)
+select id, split_part(email, '@', 1) from auth.users
+on conflict (id) do nothing;`}</pre>
+    </div>
   )
 }
 
