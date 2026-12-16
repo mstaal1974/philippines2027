@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, type Score } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -10,6 +10,7 @@ import { QuickHandicap } from '../components/Welcome'
 import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
 import { days } from '../data/itinerary'
 import { manilaToday } from '../components/Today'
+import { useLongPress } from '../lib/useLongPress'
 import { saveScore, pendingScores, usePendingScores } from '../lib/scoreQueue'
 
 type Grid = Record<string, (number | null)[]> // key `${player}:${round}` → 18 holes
@@ -420,31 +421,13 @@ function Leaderboard({ grid }: { grid: Grid }) {
 /** Score button: tap an empty score to set par; hold (or press Delete) to clear it. */
 function ScoreButton(props: { className: string; value: number | null; label: string; onSetPar: () => void; onClear: () => void }) {
   const { className, value, label, onSetPar, onClear } = props
-  const timer = useRef<number | null>(null)
-  const held = useRef(false)
-  const cancel = () => {
-    if (timer.current != null) window.clearTimeout(timer.current)
-    timer.current = null
-  }
+  const hold = useLongPress(value == null ? null : onClear, 550)
   return (
     <button
       className={`${className} holdable`}
-      onPointerDown={() => {
-        held.current = false
-        if (value == null) return
-        cancel()
-        timer.current = window.setTimeout(() => {
-          held.current = true
-          navigator.vibrate?.(30)
-          onClear()
-        }, 550)
-      }}
-      onPointerUp={cancel}
-      onPointerLeave={cancel}
-      onPointerCancel={cancel}
-      onContextMenu={e => e.preventDefault()}
+      {...hold.handlers}
       onClick={() => {
-        if (!held.current && value == null) onSetPar()
+        if (!hold.wasHeld() && value == null) onSetPar()
       }}
       onKeyDown={e => {
         if ((e.key === 'Delete' || e.key === 'Backspace') && value != null) onClear()

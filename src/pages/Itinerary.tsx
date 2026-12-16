@@ -12,21 +12,17 @@ export default function Itinerary() {
   const sheet = useTeeSheet()
   const { flights } = useFlights()
   const now = manilaToday()
-  const inTrip = now >= days[0].date && now <= days[days.length - 1].date
-  const tools = (
-    <div className="pad toppad">
-      <Today sheet={sheet} flights={flights} />
-      <nav className="quicklinks" aria-label="Trip tools">
-        <Link to="/flights"><span>✈️</span>Flights</Link>
-        <Link to="/tee-times"><span>⛳</span>Tee times</Link>
-        <Link to="/docs"><span>📄</span>Docs</Link>
-        <Link to="/polls"><span>📊</span>Polls</Link>
-      </nav>
-    </div>
-  )
   return (
     <div className="itinerary">
-      {inTrip && tools}
+      <div className="pad toppad">
+        <Today sheet={sheet} flights={flights} />
+        <nav className="quicklinks" aria-label="Trip tools">
+          <Link to="/flights"><span aria-hidden>✈️</span>Flights</Link>
+          <Link to="/tee-times"><span aria-hidden>⛳</span>Tee times</Link>
+          <Link to="/docs"><span aria-hidden>📄</span>Docs</Link>
+          <Link to="/polls"><span aria-hidden>📊</span>Polls</Link>
+        </nav>
+      </div>
       <header className="hero" style={{ backgroundImage: `url(${trip.cover})` }}>
         <div className="hero-in">
           <p className="eyebrow">{trip.status} · {trip.dates}</p>
@@ -38,8 +34,6 @@ export default function Itinerary() {
           </div>
         </div>
       </header>
-
-      {!inTrip && tools}
 
       <section className="pad">
         <h2>The week at a glance</h2>

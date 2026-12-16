@@ -10,6 +10,7 @@ const paths: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
+  down: 'M5 9l7 7 7-7',
   directions: 'M12 2l10 10-10 10L2 12 12 2zM9 13v-2h5l-2-2M14 11l-2 2',
 }
 

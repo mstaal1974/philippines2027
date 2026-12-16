@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { NavLink, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { useUnreadCount } from './lib/unread'
 import { useAuth } from './lib/auth'
 import { MembersProvider, useMembers } from './lib/members'
 import { supabaseConfigured } from './lib/supabase'
@@ -60,14 +61,42 @@ function Shell() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <nav className="tabs" aria-label="Main">
-          <NavLink to="/" end><Icon name="calendar" />Itinerary</NavLink>
-          <NavLink to="/chat"><Icon name="chat" />Chat</NavLink>
-          <NavLink to="/scores"><Icon name="flag" />Scores</NavLink>
-          <NavLink to="/map"><Icon name="pin" />Map</NavLink>
-          <NavLink to="/me"><Icon name="user" />Me</NavLink>
-        </nav>
+        <TabBar />
       </div>
+  )
+}
+
+/** Each tab also owns the pages you reach from it, so it stays lit on those pages. */
+const TABS = [
+  { to: '/', label: 'Trip', icon: 'calendar', owns: ['/', '/flights', '/docs'] },
+  { to: '/chat', label: 'Chat', icon: 'chat', owns: ['/chat', '/polls'] },
+  { to: '/scores', label: 'Scores', icon: 'flag', owns: ['/scores', '/tee-times'] },
+  { to: '/map', label: 'Map', icon: 'pin', owns: ['/map'] },
+  { to: '/me', label: 'Me', icon: 'user', owns: ['/me', '/admin'] },
+] as const
+
+function TabBar() {
+  const { pathname } = useLocation()
+  const { me } = useMembers()
+  const section = (p: string) => '/' + p.split('/')[1]
+  const unread = useUnreadCount(me!.id, section(pathname) === '/chat')
+  return (
+    <nav className="tabs" aria-label="Main">
+      {TABS.map(t => {
+        const active = (t.owns as readonly string[]).includes(section(pathname))
+        const badge = t.to === '/chat' && unread > 0
+        return (
+          <Link key={t.to} to={t.to} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}
+            aria-label={badge ? `${t.label}, ${unread} unread` : undefined}>
+            <span className="tabicon">
+              <Icon name={t.icon} />
+              {badge && <span className="tabbadge" aria-hidden>{unread > 9 ? '9+' : unread}</span>}
+            </span>
+            {t.label}
+          </Link>
+        )
+      })}
+    </nav>
   )
 }
 

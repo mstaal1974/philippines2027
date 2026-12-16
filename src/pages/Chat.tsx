@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type UIEvent } from 'react'
 import { supabase, type Message } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
@@ -8,6 +8,8 @@ import { notify } from '../lib/push'
 import { Link } from 'react-router-dom'
 import { usePolls } from '../lib/polls'
 import PollCard from '../components/PollCard'
+import { useLongPress } from '../lib/useLongPress'
+import { markChatRead } from '../lib/unread'
 
 export default function Chat() {
   const { session } = useAuth()
@@ -20,6 +22,9 @@ export default function Chat() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
+  const atBottom = useRef(true)
+  const [newBelow, setNewBelow] = useState(0)
+  const [actionFor, setActionFor] = useState<Message | null>(null)
   const me = session!.user.id
 
   useEffect(() => {
@@ -50,9 +55,31 @@ export default function Chat() {
     }
   }, [])
 
+  // Follow new messages only when you're already at the bottom (or sent it yourself);
+  // otherwise leave your place alone and offer a "new messages" button.
+  const lastMsg = messages[messages.length - 1]
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' })
-  }, [messages.length])
+    if (!lastMsg) return
+    if (atBottom.current || lastMsg.user_id === me) {
+      endRef.current?.scrollIntoView({ block: 'end' })
+      setNewBelow(0)
+    } else setNewBelow(n => n + 1)
+  }, [lastMsg?.id])
+
+  // Everything up to the newest message has been seen, which clears the Chat tab badge.
+  useEffect(() => {
+    if (lastMsg && newBelow === 0) markChatRead(lastMsg.created_at)
+  }, [lastMsg?.id, newBelow])
+
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget
+    atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
+    if (atBottom.current) setNewBelow(0)
+  }
+  const jumpToEnd = () => {
+    endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
+    setNewBelow(0)
+  }
 
   const post = async (row: Partial<Message>) => {
     const { data, error } = await supabase.from('messages').insert(row).select().single()
@@ -89,16 +116,26 @@ export default function Chat() {
   }
 
   const remove = async (id: number) => {
-    if (!confirm('Delete this message?')) return
-    await supabase.from('messages').delete().eq('id', id)
+    setActionFor(null)
+    const { error } = await supabase.from('messages').delete().eq('id', id)
+    if (error) return setError(error.message)
     setMessages(m => m.filter(x => x.id !== id))
+  }
+
+  const copy = async (body: string) => {
+    setActionFor(null)
+    try {
+      await navigator.clipboard.writeText(body)
+    } catch {
+      setError('Couldn’t copy on this device.')
+    }
   }
 
   let lastDay = ''
   return (
     <div className="chat">
       <header className="pagehead"><h1>Group chat</h1></header>
-      <div className="msgs" aria-live="polite">
+      <div className="msgs" aria-live="polite" onScroll={onScroll}>
         {!loaded && <div className="loading"><span className="spinner" /></div>}
         {loaded && messages.length === 0 && <p className="empty muted">No messages yet. Say g’day 👋</p>}
         {messages.map(m => {
@@ -113,19 +150,37 @@ export default function Chat() {
               {sep && <div className="daysep">{d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</div>}
               <div className={`msg ${mine ? 'mine' : ''}`}>
                 <span className="avatar sm" style={{ background: colorOf(m.user_id) }}>{initials(who)}</span>
-                <div className="bubble" onDoubleClick={() => (mine || isAdmin) && remove(m.id)}>
+                <Bubble onHold={m.body || mine || isAdmin ? () => setActionFor(m) : null}>
                   <b className="who" style={{ color: colorOf(m.user_id) }}>{nameOf(who)}</b>
                   {m.poll_id != null && <PollCard pollId={m.poll_id} api={polls} compact />}
                   {m.lat != null && m.lng != null && <LocationCard lat={m.lat} lng={m.lng} />}
                   {m.body && <p>{m.body}</p>}
                   <time>{d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
-                </div>
+                </Bubble>
               </div>
             </div>
           )
         })}
         <div ref={endRef} />
       </div>
+      {newBelow > 0 && (
+        <button className="newbelow" onClick={jumpToEnd}>
+          {newBelow} new message{newBelow === 1 ? '' : 's'} <Icon name="down" size={16} />
+        </button>
+      )}
+      {actionFor && (
+        <div className="sheet-backdrop" onClick={() => setActionFor(null)} onKeyDown={e => e.key === 'Escape' && setActionFor(null)}>
+          <div className="sheet" role="dialog" aria-label="Message actions" onClick={e => e.stopPropagation()}>
+            {actionFor.body && (
+              <button className="btn" autoFocus onClick={() => copy(actionFor.body!)}>Copy text</button>
+            )}
+            {(actionFor.user_id === me || isAdmin) && (
+              <button className="btn danger" autoFocus={!actionFor.body} onClick={() => remove(actionFor.id)}>Delete message</button>
+            )}
+            <button className="btn ghost" onClick={() => setActionFor(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
       {error && <p className="error chat-error" role="alert" onClick={() => setError(null)}>{error}</p>}
       <form className="composer" onSubmit={send}>
         <button type="button" className="iconbtn" onClick={sendLocation} disabled={busy} aria-label="Send my location">
@@ -136,6 +191,20 @@ export default function Chat() {
           onChange={e => setText(e.target.value)} enterKeyHint="send" />
         <button className="iconbtn accent" aria-label="Send" disabled={!text.trim()}><Icon name="send" /></button>
       </form>
+    </div>
+  )
+}
+
+/** A message bubble. Press and hold (right-click, or Enter when focused) opens its actions. */
+function Bubble({ onHold, children }: { onHold: (() => void) | null; children: ReactNode }) {
+  const hold = useLongPress(onHold)
+  return (
+    <div className={`bubble ${onHold ? 'holdable' : ''}`} {...hold.handlers}
+      tabIndex={onHold ? 0 : undefined}
+      onKeyDown={e => {
+        if (onHold && e.target === e.currentTarget && (e.key === 'Enter' || e.key === 'ContextMenu')) onHold()
+      }}>
+      {children}
     </div>
   )
 }
