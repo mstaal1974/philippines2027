@@ -100,7 +100,7 @@ export default function MapPage() {
           </div>
         </APIProvider>
       ) : (
-        <p className="panel warn">Add <code>VITE_GOOGLE_MAPS_API_KEY</code> to show the live map. Location links below still work.</p>
+        <p className="panel warn">Add <code>GOOGLE_MAPS_API_KEY</code> in Vercel (then redeploy) to show the live map. Location links below still work.</p>
       )}
 
       <div className="row gap">

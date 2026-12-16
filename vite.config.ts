@@ -19,11 +19,18 @@ export default defineConfig(({ mode }) => {
     'SUPABASE_PUBLISHABLE_KEY',
   )
 
+  // Google Maps browser key (restricted by website in Google Cloud). Plain names
+  // avoid Vercel's warning about public-prefixed variables containing "KEY".
+  const mapsKey = pick('GOOGLE_MAPS_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY')
+  const mapId = pick('GOOGLE_MAPS_MAP_ID', 'VITE_GOOGLE_MAPS_MAP_ID')
+
   return {
     plugins: [react()],
     define: {
       __SUPABASE_URL__: JSON.stringify(url),
       __SUPABASE_ANON_KEY__: JSON.stringify(key),
+      __GOOGLE_MAPS_API_KEY__: JSON.stringify(mapsKey),
+      __GOOGLE_MAPS_MAP_ID__: JSON.stringify(mapId),
     },
   }
 })

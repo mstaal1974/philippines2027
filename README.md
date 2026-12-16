@@ -39,7 +39,7 @@ npm run dev
 ## 4. Deploy on Vercel
 
 1. In vercel.com → **Add New → Project**, import this GitHub repo. Vercel detects the Vite framework, and `vercel.json` sets up the single-page-app routing.
-2. Under **Environment Variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY` and optionally `VITE_GOOGLE_MAPS_MAP_ID`.
+2. Under **Environment Variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `GOOGLE_MAPS_API_KEY` and optionally `GOOGLE_MAPS_MAP_ID`.
 3. Click Deploy. Then put the production URL into the Supabase Site URL (step 1.3).
 
 ## Admin

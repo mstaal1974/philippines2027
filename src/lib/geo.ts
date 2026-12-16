@@ -15,8 +15,12 @@ export function geoError(err: GeolocationPositionError) {
   return 'Could not find your location.'
 }
 
-export const MAPS_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? ''
-export const MAP_ID = (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID as string | undefined) || undefined
+declare const __GOOGLE_MAPS_API_KEY__: string
+declare const __GOOGLE_MAPS_MAP_ID__: string
+
+// Resolved at build time in vite.config.ts from GOOGLE_MAPS_* (or VITE_GOOGLE_MAPS_*).
+export const MAPS_KEY = __GOOGLE_MAPS_API_KEY__
+export const MAP_ID = __GOOGLE_MAPS_MAP_ID__ || undefined
 
 export const pinUrl = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
 export const directionsUrl = (lat: number, lng: number) =>
