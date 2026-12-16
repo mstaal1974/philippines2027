@@ -68,6 +68,8 @@ export default function Welcome() {
           <option value="">—</option>
           <option value="BNE">Brisbane</option>
           <option value="PER">Perth</option>
+          <option value="India">India</option>
+          <option value="Other">Other</option>
         </select>
 
         {error && <p className="error" role="alert">{error}</p>}
