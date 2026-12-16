@@ -25,7 +25,13 @@ export default function SignIn() {
       })
       const out = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(out.error === 'wrong_password' ? 'Email or password is incorrect.' : out.error ?? 'Something went wrong.')
+        setError(
+          out.error === 'already_member'
+            ? 'That email is already a member, so use your own password. Forgotten it? Ask the tour admin to reset it.'
+            : out.error === 'wrong_password'
+              ? 'Email or password is incorrect.'
+              : out.error ?? 'Something went wrong.',
+        )
         return
       }
       const second = await supabase.auth.signInWithPassword(creds)

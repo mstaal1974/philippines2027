@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const { error } = await createMember(admin, email.trim().toLowerCase())
   if (error) {
     // Already a member: their password is no longer the tour password.
-    if (/already|registered|exists/i.test(error.message)) return json({ error: 'wrong_password' }, 409)
+    if (/already|registered|exists/i.test(error.message)) return json({ error: 'already_member' }, 409)
     return json({ error: error.message }, 400)
   }
   return json({ ok: true })
