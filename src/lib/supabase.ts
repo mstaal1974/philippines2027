@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+declare const __SUPABASE_URL__: string
+declare const __SUPABASE_ANON_KEY__: string
+
+// Resolved at build time in vite.config.ts from VITE_*, NEXT_PUBLIC_* or SUPABASE_* names.
+const url = __SUPABASE_URL__ || undefined
+const key = __SUPABASE_ANON_KEY__ || undefined
 
 export const supabaseConfigured = Boolean(url && key)
 

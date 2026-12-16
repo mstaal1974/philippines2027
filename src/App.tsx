@@ -50,9 +50,9 @@ function SetupNotice() {
     <div className="center-card">
       <h1>Almost there</h1>
       <p>
-        Supabase isn’t configured. Copy <code>.env.example</code> to <code>.env.local</code> and set{' '}
-        <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> (or add them in Vercel → Settings →
-        Environment Variables, then redeploy).
+        The app can’t find your Supabase keys. In Vercel → Settings → Environment Variables, check that{' '}
+        <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> (or the <code>NEXT_PUBLIC_</code> /{' '}
+        <code>VITE_</code> versions) exist for Production, then redeploy. Variables only take effect on a new build.
       </p>
     </div>
   )
