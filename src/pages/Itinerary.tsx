@@ -4,13 +4,30 @@ import { Icon } from '../components/Icon'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf } from '../lib/members'
 import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
+import { useFlights, normFlightNo, type Flight } from '../lib/flights'
+import Today, { manilaToday } from '../components/Today'
 
 export default function Itinerary() {
   const today = new Date().toISOString().slice(0, 10)
   const { session } = useAuth()
   const sheet = useTeeSheet()
+  const { flights } = useFlights()
+  const now = manilaToday()
+  const inTrip = now >= days[0].date && now <= days[days.length - 1].date
+  const tools = (
+    <div className="pad toppad">
+      <Today sheet={sheet} flights={flights} />
+      <nav className="quicklinks" aria-label="Trip tools">
+        <Link to="/flights"><span>✈️</span>Flights</Link>
+        <Link to="/tee-times"><span>⛳</span>Tee times</Link>
+        <Link to="/docs"><span>📄</span>Docs</Link>
+        <Link to="/polls"><span>📊</span>Polls</Link>
+      </nav>
+    </div>
+  )
   return (
     <div className="itinerary">
+      {inTrip && tools}
       <header className="hero" style={{ backgroundImage: `url(${trip.cover})` }}>
         <div className="hero-in">
           <p className="eyebrow">{trip.status} · {trip.dates}</p>
@@ -22,6 +39,8 @@ export default function Itinerary() {
           </div>
         </div>
       </header>
+
+      {!inTrip && tools}
 
       <section className="pad">
         <h2>The week at a glance</h2>
@@ -43,13 +62,13 @@ export default function Itinerary() {
         </div>
       </section>
 
-      {days.map(d => <DayCard key={d.id} d={d} group={d.round ? sheet.groupOf(d.round.no, session!.user.id) : null} />)}
+      {days.map(d => <DayCard key={d.id} d={d} flights={flights} group={d.round ? sheet.groupOf(d.round.no, session!.user.id) : null} />)}
       <p className="foot muted">Plans may change — check the chat for updates.</p>
     </div>
   )
 }
 
-function DayCard({ d, group }: { d: Day; group: Group | null }) {
+function DayCard({ d, group, flights }: { d: Day; group: Group | null; flights: Flight[] }) {
   const { byId } = useMembers()
   return (
     <article className={`daycard ${d.round ? 'is-golf' : ''}`} id={d.id}>
@@ -70,6 +89,12 @@ function DayCard({ d, group }: { d: Day; group: Group | null }) {
                 <small>{f.carrier}</small>
                 <div className="route">{f.from}<i />{f.to}</div>
                 <span>{f.detail}</span>
+                {(() => {
+                  const on = flights.filter(x => normFlightNo(f.carrier).endsWith(normFlightNo(x.flight_no)) && x.depart_date === d.date)
+                  return on.length > 0 && (
+                    <span className="onboard">On board: {on.map(x => nameOf(byId[x.user_id]).split(' ')[0]).join(', ')}</span>
+                  )
+                })()}
               </div>
             ))}
           </div>

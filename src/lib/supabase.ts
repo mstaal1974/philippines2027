@@ -27,6 +27,7 @@ export type Message = {
   body: string | null
   lat: number | null
   lng: number | null
+  poll_id?: number | null
   created_at: string
 }
 

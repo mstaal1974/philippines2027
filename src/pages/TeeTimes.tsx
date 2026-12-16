@@ -6,6 +6,7 @@ import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
 import { rounds } from '../data/courses'
 import { notify } from '../lib/push'
+import { BackLink } from '../components/BackLink'
 
 const MAX_IN_GROUP = 4
 
@@ -47,6 +48,7 @@ export default function TeeTimes() {
 
   return (
     <div className="page">
+      <BackLink />
       <header className="pagehead">
         <h1>Tee times</h1>
       </header>

@@ -32,10 +32,14 @@ export async function POST(request: Request) {
 }
 
 async function notifyMessage({ admin, callerId }: Caller, messageId: number) {
-  const { data: msg } = await admin.from('messages').select('id, user_id, body, lat').eq('id', messageId).single()
+  const { data: msg } = await admin.from('messages').select('id, user_id, body, lat, poll_id').eq('id', messageId).single()
   if (!msg || msg.user_id !== callerId) return 0 // only notify about your own messages
   const { data: sender } = await admin.from('profiles').select('display_name').eq('id', callerId).single()
-  const text = msg.body ?? (msg.lat != null ? '📍 Shared their location' : '')
+  let text = msg.body ?? (msg.lat != null ? '📍 Shared their location' : '')
+  if (msg.poll_id != null) {
+    const { data: poll } = await admin.from('polls').select('question').eq('id', msg.poll_id).single()
+    text = `📊 New poll: ${poll?.question ?? ''}`
+  }
   const subs = await subscriptions(admin, s => s.user_id !== callerId)
   return send(admin, subs, () => ({
     title: sender?.display_name || 'Golf tour',

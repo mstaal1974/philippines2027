@@ -10,6 +10,9 @@ import MapPage from './pages/MapPage'
 import Profile from './pages/Profile'
 import Admin from './pages/Admin'
 import TeeTimes from './pages/TeeTimes'
+import Flights from './pages/Flights'
+import Docs from './pages/Docs'
+import Polls from './pages/Polls'
 import { Icon } from './components/Icon'
 import Welcome, { useNeedsWelcome } from './components/Welcome'
 
@@ -46,6 +49,9 @@ function Shell() {
             <Route path="/me" element={<Profile />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/tee-times" element={<TeeTimes />} />
+            <Route path="/flights" element={<Flights />} />
+            <Route path="/docs" element={<Docs />} />
+            <Route path="/polls" element={<Polls />} />
             <Route path="/tee-times/:round" element={<TeeTimes />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

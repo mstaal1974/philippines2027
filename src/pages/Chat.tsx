@@ -5,11 +5,15 @@ import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import { getPosition, staticMapUrl, pinUrl, directionsUrl } from '../lib/geo'
 import { Icon } from '../components/Icon'
 import { notify } from '../lib/push'
+import { Link } from 'react-router-dom'
+import { usePolls } from '../lib/polls'
+import PollCard from '../components/PollCard'
 
 export default function Chat() {
   const { session } = useAuth()
   const { byId, me: myProfile } = useMembers()
   const isAdmin = Boolean(myProfile?.is_admin)
+  const polls = usePolls()
   const [messages, setMessages] = useState<Message[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -103,6 +107,7 @@ export default function Chat() {
                 <span className="avatar sm" style={{ background: colorOf(m.user_id) }}>{initials(who)}</span>
                 <div className="bubble" onDoubleClick={() => (mine || isAdmin) && remove(m.id)}>
                   <b className="who" style={{ color: colorOf(m.user_id) }}>{nameOf(who)}</b>
+                  {m.poll_id != null && <PollCard pollId={m.poll_id} api={polls} compact />}
                   {m.lat != null && m.lng != null && <LocationCard lat={m.lat} lng={m.lng} />}
                   {m.body && <p>{m.body}</p>}
                   <time>{d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
@@ -118,6 +123,7 @@ export default function Chat() {
         <button type="button" className="iconbtn" onClick={sendLocation} disabled={busy} aria-label="Send my location">
           {busy ? <span className="spinner sm" /> : <Icon name="locate" />}
         </button>
+        <Link className="iconbtn" to="/polls" aria-label="Create a poll">📊</Link>
         <input aria-label="Message" placeholder="Message the group" value={text} maxLength={2000}
           onChange={e => setText(e.target.value)} enterKeyHint="send" />
         <button className="iconbtn accent" aria-label="Send" disabled={!text.trim()}><Icon name="send" /></button>

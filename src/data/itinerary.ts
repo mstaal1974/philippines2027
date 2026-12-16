@@ -145,3 +145,11 @@ export const mapsSearchUrl = (q: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
 export const mapsDirectionsUrl = (q: string) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`
+
+/** The group flights from the plan, offered as one-tap quick-adds on the Flights screen. */
+export const groupFlights = [
+  { label: 'Qantas QF 97 · BNE → MNL', direction: 'out', airline: 'Qantas', flight_no: 'QF 97', from_code: 'BNE', to_code: 'MNL',
+    depart_date: '2027-02-20', depart_time: '14:05', arrive_date: '2027-02-20', arrive_time: '20:20' },
+  { label: 'Philippine Airlines PR 224 · PER → MNL', direction: 'out', airline: 'Philippine Airlines', flight_no: 'PR 224', from_code: 'PER', to_code: 'MNL',
+    depart_date: '2027-02-20', depart_time: '08:40', arrive_date: '2027-02-20', arrive_time: '15:35' },
+] as const

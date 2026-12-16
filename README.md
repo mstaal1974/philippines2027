@@ -81,6 +81,18 @@ New chat messages and shared locations notify everyone except the sender. Publis
    - **iPhone:** first add the app to the Home Screen (Share → Add to Home Screen) and open it from there. iOS only allows web push for home-screen apps.
    - **Android/desktop:** works straight from the browser.
 
+## Flights, documents, polls and Today
+
+Run `supabase/migrations/0004_logistics.sql` in the Supabase SQL Editor (after `0003`). It also creates the private `documents` storage bucket.
+
+- **Today card**, at the top of the itinerary:
+  - Before the trip: a countdown and your outbound flight.
+  - During the trip: today's plan, your tee time and group, any flight you have that day, and the weather forecast for Manila or Angeles City from Open-Meteo, which needs no key. It moves to the very top of the screen while you're away.
+  - To preview a trip day, add `?today=2027-02-22` to the URL.
+- **Flights** (✈️): each person adds their own flights. One tap adds QF 97 or PR 224. Everyone sees an arrivals board and a "going home" board, and the day-1 card shows who's on each group flight. Admins can delete anyone's entry.
+- **Docs** (📄): upload PDFs and photos up to 10 MB each, under Flights, Hotels, Golf, Transport or Other. Shared files are visible to all members; files marked **Only me** are visible to the uploader alone. Files are served through short-lived signed links.
+- **Polls** (📊, also next to the chat box): a new poll is posted into the group chat, where people vote in the message, and everyone gets a notification. The creator or an admin can close or delete a poll.
+
 ## Course data
 
 `src/data/courses.ts` holds the par and stroke index from each club's card. Three values are still missing, and the scorecard shows a warning until they're filled in:
