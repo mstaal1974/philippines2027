@@ -8,7 +8,6 @@ import { useFlights, normFlightNo, type Flight } from '../lib/flights'
 import Today, { manilaToday } from '../components/Today'
 
 export default function Itinerary() {
-  const today = new Date().toISOString().slice(0, 10)
   const { session } = useAuth()
   const sheet = useTeeSheet()
   const { flights } = useFlights()
@@ -55,7 +54,7 @@ export default function Itinerary() {
         </div>
         <div className="daychips" role="list">
           {days.map(d => (
-            <a key={d.id} href={`#${d.id}`} role="listitem" className={`${d.round ? 'golf' : ''} ${d.date === today ? 'today' : ''}`}>
+            <a key={d.id} href={`#${d.id}`} role="listitem" className={`${d.round ? 'golf' : ''} ${d.date === now ? 'today' : ''}`}>
               <b>{d.day}</b>{d.weekday}
             </a>
           ))}

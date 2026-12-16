@@ -1,4 +1,5 @@
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import { MembersProvider, useMembers } from './lib/members'
 import { supabaseConfigured } from './lib/supabase'
@@ -41,6 +42,7 @@ function Shell() {
 
   return (
       <div className="shell">
+        <ScrollToTop />
         <main className="view">
           <Routes>
             <Route path="/" element={<Itinerary />} />
@@ -67,6 +69,16 @@ function Shell() {
         </nav>
       </div>
   )
+}
+
+/** New pages open at the top. Back/forward (and in-page #day links) keep the browser's own scroll. */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  const type = useNavigationType()
+  useEffect(() => {
+    if (type !== 'POP') window.scrollTo(0, 0)
+  }, [pathname])
+  return null
 }
 
 function NoProfile() {

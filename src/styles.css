@@ -306,3 +306,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 .itinerary > .toppad:first-child { padding-top: calc(var(--safe-t) + 16px); padding-bottom: 16px; }
 .signin-help { margin: 14px 0 0; } .signin form label { margin-top: 4px; }
 .adminactions { flex-wrap: wrap; }
+
+/* ── Loading, score sync ── */
+.loading { display: grid; place-items: center; padding: 40px 16px; }
+.syncbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 210, 74, .14); border: 1px solid rgba(255, 210, 74, .45); color: #ffe1a8; font-size: 13px; }
+.holdable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }

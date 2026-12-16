@@ -15,6 +15,7 @@ export default function Chat() {
   const isAdmin = Boolean(myProfile?.is_admin)
   const polls = usePolls()
   const [messages, setMessages] = useState<Message[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -27,7 +28,13 @@ export default function Chat() {
       .select('*')
       .order('created_at', { ascending: false })
       .limit(200)
-      .then(({ data }) => data && setMessages((data as Message[]).reverse()))
+      .then(({ data }) => {
+        if (data) setMessages(m => {
+          const older = (data as Message[]).reverse()
+          return [...older, ...m.filter(x => !older.some(o => o.id === x.id))]
+        })
+        setLoaded(true)
+      })
 
     const ch = supabase
       .channel('messages')
@@ -92,7 +99,8 @@ export default function Chat() {
     <div className="chat">
       <header className="pagehead"><h1>Group chat</h1></header>
       <div className="msgs" aria-live="polite">
-        {messages.length === 0 && <p className="empty muted">No messages yet. Say g’day 👋</p>}
+        {!loaded && <div className="loading"><span className="spinner" /></div>}
+        {loaded && messages.length === 0 && <p className="empty muted">No messages yet. Say g’day 👋</p>}
         {messages.map(m => {
           const mine = m.user_id === me
           const who = byId[m.user_id]

@@ -15,6 +15,7 @@ export default function MapPage() {
   const { byId } = useMembers()
   const me = session!.user.id
   const [locs, setLocs] = useState<Location[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [sharing, setSharing] = useState(() => localStorage.getItem(SHARE_KEY) === '1')
   const [status, setStatus] = useState<string | null>(null)
   const [focus, setFocus] = useState<{ lat: number; lng: number } | null>(null)
@@ -22,7 +23,10 @@ export default function MapPage() {
 
   // Load and follow everyone's shared locations.
   useEffect(() => {
-    supabase.from('locations').select('*').then(({ data }) => data && setLocs(data as Location[]))
+    supabase.from('locations').select('*').then(({ data }) => {
+      if (data) setLocs(data as Location[])
+      setLoaded(true)
+    })
     const ch = supabase
       .channel('locations')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, p => {
@@ -120,7 +124,9 @@ export default function MapPage() {
 
       <section className="panel">
         <h2 className="h-sm">On the map</h2>
-        {locs.length === 0 ? (
+        {!loaded ? (
+          <div className="loading"><span className="spinner sm" /></div>
+        ) : locs.length === 0 ? (
           <p className="muted">Nobody is sharing right now.</p>
         ) : (
           <ul className="people">
