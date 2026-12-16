@@ -42,6 +42,22 @@ npm run dev
 2. Under **Environment Variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY` and optionally `VITE_GOOGLE_MAPS_MAP_ID`.
 3. Click Deploy. Then put the production URL into the Supabase Site URL (step 1.3).
 
+## Admin
+
+Admins see an **Admin: manage members** button on the Me tab. On the Admin screen they can invite people by email, edit anyone's name and handicap, remove members, and delete any chat message. In the chat, admins can also double-tap any message to delete it.
+
+To set it up:
+
+1. In Supabase → SQL Editor, run `supabase/migrations/0002_admin.sql`.
+2. Sign in to the app once, then make yourself admin (use your own email):
+   ```sql
+   update public.profiles set is_admin = true
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+3. In Vercel → Settings → Environment Variables, add `SUPABASE_SERVICE_ROLE_KEY`. Copy it from Supabase → Project Settings → API (the `service_role` secret). Then redeploy. Inviting and removing members run through `api/admin/*`, which needs this key. Never give it a `VITE_` prefix, because that would expose it in the browser.
+
+Admin rights can only be given in SQL. Nobody can make themselves admin from the app.
+
 ## Course data
 
 `src/data/courses.ts` holds the par and stroke index from each club's card. Three values are still missing, and the scorecard shows a warning until they're filled in:

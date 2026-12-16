@@ -8,6 +8,7 @@ import Chat from './pages/Chat'
 import Scorecard from './pages/Scorecard'
 import MapPage from './pages/MapPage'
 import Profile from './pages/Profile'
+import Admin from './pages/Admin'
 import { Icon } from './components/Icon'
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/scores/:round" element={<Scorecard />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/me" element={<Profile />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

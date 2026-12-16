@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
@@ -54,12 +55,14 @@ export default function Profile() {
           {members.map(m => (
             <li key={m.id}>
               <span className="avatar" style={{ background: colorOf(m.id) }}>{initials(m)}</span>
-              <span className="grow">{nameOf(m)}{m.home_city ? <small className="muted"> · {m.home_city}</small> : null}</span>
+              <span className="grow">{nameOf(m)}{m.is_admin ? <small className="badge">Admin</small> : null}{m.home_city ? <small className="muted"> · {m.home_city}</small> : null}</span>
               <span className="hcp">{m.handicap_index ?? '–'}</span>
             </li>
           ))}
         </ul>
       </section>
+
+      {me?.is_admin && <Link className="btn ghost" to="/admin">Admin: manage members</Link>}
 
       <p className="muted small">Signed in as {session?.user.email}</p>
       <button className="btn ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>

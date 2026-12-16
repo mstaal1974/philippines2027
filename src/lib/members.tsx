@@ -12,7 +12,7 @@ export function MembersProvider({ children }: { children: ReactNode }) {
   const refresh = () => {
     supabase
       .from('profiles')
-      .select('id, display_name, handicap_index, home_city')
+      .select('id, display_name, handicap_index, home_city, is_admin')
       .order('display_name')
       .then(({ data }) => data && setMembers(data as Profile[]))
   }

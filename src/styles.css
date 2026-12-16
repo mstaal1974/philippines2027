@@ -215,3 +215,14 @@ label { font-size: 14px; color: var(--soft); }
   .stop i { width: 100%; aspect-ratio: 16/9; }
   .daycard-photo { aspect-ratio: 16/9; }
 }
+
+/* ── Admin ── */
+.badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--sand); color: var(--g); font-size: 11px; font-weight: 700; vertical-align: middle; }
+.adminlist { display: grid; gap: 10px; }
+.adminrow { display: grid; grid-template-columns: auto 1fr 84px; gap: 8px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.adminrow:last-child { border-bottom: 0; }
+.adminrow input { min-height: 42px; }
+.adminactions { grid-column: 2 / -1; display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.adminactions .badge { margin-right: auto; margin-left: 0; }
+.danger { color: #ffb4a1; border-color: rgba(255, 106, 61, .5); }
+.clip { overflow-wrap: anywhere; }

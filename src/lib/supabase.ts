@@ -14,6 +14,7 @@ export type Profile = {
   display_name: string
   handicap_index: number | null
   home_city: string | null
+  is_admin: boolean
 }
 
 export type Message = {
