@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { trip } from '../data/itinerary'
+import { saveLogin } from '../lib/credentials'
 
 export default function SignIn() {
   const [email, setEmail] = useState('')
@@ -15,7 +16,10 @@ export default function SignIn() {
     const creds = { email: email.trim().toLowerCase(), password }
     try {
       const first = await supabase.auth.signInWithPassword(creds)
-      if (!first.error) return
+      if (!first.error) {
+        await saveLogin(creds.email, creds.password)
+        return
+      }
 
       // Not a member yet? Joining with the tour password creates the account.
       const res = await fetch('/api/join', {
@@ -50,12 +54,12 @@ export default function SignIn() {
           <em>golf tour</em>
         </h1>
 
-        <form onSubmit={submit}>
+        <form onSubmit={submit} method="post" action="#" autoComplete="on">
           <label htmlFor="email">Email</label>
-          <input id="email" type="email" inputMode="email" autoComplete="username" required placeholder="you@example.com"
+          <input id="email" name="email" type="email" inputMode="email" autoComplete="username" required placeholder="you@example.com"
             value={email} onChange={e => setEmail(e.target.value)} />
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete="current-password" required
+          <input id="password" name="password" type="password" autoComplete="current-password" required
             value={password} onChange={e => setPassword(e.target.value)} />
           <button className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
