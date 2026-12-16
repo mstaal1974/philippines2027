@@ -16,7 +16,7 @@ Stack: Vite + React + TypeScript, Supabase (Auth, Postgres, Realtime), Google Ma
 1. Create a project at supabase.com.
 2. In **SQL Editor**, paste and run `supabase/migrations/0001_init.sql`.
 3. In **Authentication → URL Configuration**, set the Site URL to your Vercel URL, e.g. `https://philippines2027.vercel.app`. Add `http://localhost:5173` to the Redirect URLs.
-4. Optional, so people can type the code: in **Authentication → Email Templates → Magic Link**, add `{{ .Token }}` to the template. Typing the code helps when the link opens in a different browser from the home-screen app.
+4. **Sign-in codes (important for the home-screen app):** in **Authentication → Emails**, add `{{ .Token }}` to both the **Magic Link** and **Confirm signup** templates. Email links open in the phone's browser, not the installed app, so people need to type the code.
 5. Keep it to the touring party. Once everyone has signed in, turn off **Authentication → Sign In / Providers → Allow new users to sign up**. You can also invite people from **Authentication → Users → Invite**.
 6. In **Project Settings → API**, copy the Project URL and the `anon` public key.
 
