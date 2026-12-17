@@ -168,6 +168,7 @@ function QuickAccess({ today }: { today: string }) {
       </Link>
       <Link to="/docs"><Icon name="doc" size={26} />Docs</Link>
       <Link to="/polls"><Icon name="poll" size={26} />Polls{active > 0 && <small>({active} active)</small>}</Link>
+      <Link to="/currency"><Icon name="money" size={26} />Currency</Link>
     </nav>
   )
 }
