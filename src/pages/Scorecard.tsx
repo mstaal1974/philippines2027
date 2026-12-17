@@ -414,7 +414,7 @@ function Leaderboard({ grid }: { grid: Grid }) {
           ))}
         </ol>
       )}
-      <p className="muted small">Course handicaps use each player’s index with the course slope and rating, where the course has them. Net is shown against par for the holes played, so unfinished rounds compare fairly. “T” marks a tie.</p>
+      <p className="muted small">Course handicaps are each player’s index (no slope){rounds.filter(r => r.course.extra).map(r => `, plus ${r.course.extra} at ${r.course.name}`).join('')}. Net is shown against par for the holes played, so unfinished rounds compare fairly. “T” marks a tie.</p>
     </>
   )
 }
