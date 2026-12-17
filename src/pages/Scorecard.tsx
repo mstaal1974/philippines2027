@@ -9,7 +9,7 @@ import { Icon } from '../components/Icon'
 import { QuickHandicap } from '../components/Welcome'
 import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
 import { days } from '../data/itinerary'
-import { manilaToday } from '../components/Today'
+import { manilaToday } from '../lib/today'
 import { useLongPress } from '../lib/useLongPress'
 import { saveScore, pendingScores, usePendingScores } from '../lib/scoreQueue'
 

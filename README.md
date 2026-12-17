@@ -2,7 +2,7 @@
 
 A mobile web app for the 20–26 February 2027 golf trip. It was built from the original slide deck and adds:
 
-- **Itinerary**: day-by-day cards with flights, hotels, nights out and the three rounds, plus a Directions button for each place.
+- **Itinerary**: a home screen with the countdown, flight status, quick links, the route and hotels, and a day picker. The chosen day shows its flights, hotels, nights out and tee time, with a Directions button for each place.
 - **Group chat**: realtime messages with a 📍 button that sends your current location as a map card.
 - **Scorecard**: hole-by-hole entry for rounds R1–R3. It works out course handicap (WHS: index × slope/113 + CR − par), strokes per hole by stroke index, net score and Stableford points. A live leaderboard shows Stableford or net totals across all three rounds. Any member can mark any player’s card.
 - **Map**: a live Google Map of everyone who turns on location sharing, plus links to every trip venue.

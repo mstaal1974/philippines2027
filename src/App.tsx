@@ -68,7 +68,7 @@ function Shell() {
 
 /** Each tab also owns the pages you reach from it, so it stays lit on those pages. */
 const TABS = [
-  { to: '/', label: 'Trip', icon: 'calendar', owns: ['/', '/flights', '/docs'] },
+  { to: '/', label: 'Itinerary', icon: 'calendar', owns: ['/', '/flights', '/docs'] },
   { to: '/chat', label: 'Chat', icon: 'chat', owns: ['/chat', '/polls'] },
   { to: '/scores', label: 'Scores', icon: 'flag', owns: ['/scores', '/tee-times'] },
   { to: '/map', label: 'Map', icon: 'pin', owns: ['/map'] },
@@ -93,6 +93,7 @@ function TabBar() {
               {badge && <span className="tabbadge" aria-hidden>{unread > 9 ? '9+' : unread}</span>}
             </span>
             {t.label}
+            <span className="tabdot" aria-hidden />
           </Link>
         )
       })}

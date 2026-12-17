@@ -29,10 +29,12 @@ export const trip = {
   ],
   overview:
     'Fly into Manila, run north to Angeles City for three rounds and the nightlife, then back to the airport hotel before heading home.',
+  headline: 'Manila & Angeles City • 6 nights',
+  /** Where the group sleeps, in order. `short` is the name on the route bar. */
   stops: [
-    { name: 'Manila', detail: '20 Feb · New Coast Hotel Manila', image: '/img/manila.jpg' },
-    { name: 'Angeles City', detail: '21–25 Feb · Central Park Tower Resort', image: '/img/angeles.jpg' },
-    { name: 'Pasay, Manila', detail: '25 Feb · Hilton (airport)', image: '/img/hilton-pasay.jpg' },
+    { name: 'Manila', short: 'Manila', when: 'Feb 20', nights: '1 Night', extra: '', hotel: 'New Coast Hotel Manila', image: '/img/manila.jpg' },
+    { name: 'Angeles City', short: 'Angeles City', when: 'Feb 21–25', nights: '4 Nights', extra: '3 Rounds', hotel: 'Central Park Tower Resort', image: '/img/angeles.jpg' },
+    { name: 'Pasay, Manila', short: 'Pasay', when: 'Feb 25', nights: '1 Night', extra: '', hotel: 'Hilton (Airport)', image: '/img/hilton-pasay.jpg' },
   ],
 }
 
