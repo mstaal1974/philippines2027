@@ -122,3 +122,14 @@ When you add a missing value, remove it from that course's `unconfirmed` list.
 ## Editing the itinerary
 
 All trip content is in `src/data/itinerary.ts`. Photos are in `public/img/`. The return flights are still marked as to be confirmed.
+
+## Shared costs
+
+Run `supabase/migrations/0005_expenses.sql` in the Supabase SQL Editor (after `0004`). Until it's run, the Costs page stays empty and adding a cost shows a message saying so.
+
+- **Costs** (the wallet tile on the dashboard): anyone adds what they spent (green fees, dinners, drinks, transport, tips) in pesos, Australian dollars or rupees, who paid, and who it's split between.
+- **Splits:** equally, by shares (e.g. 2 shares for someone who had double, ½ for someone who skipped drinks), or exact amounts that must add up to the total. Shortcuts pick everyone or, on a round day, your tee group.
+- **Balances** are added up in pesos using the rate on the day each cost was entered, and shown in each phone's chosen currency (set on the Currency page).
+- **Settle up** lists the fewest payments that square everyone. Either person can mark one as paid, and whoever recorded it (or an admin) can undo it.
+- The person who added a cost, the person who paid, or an admin can edit or delete it.
+- Costs and repayments entered without signal are kept on the phone and sent when it reconnects.

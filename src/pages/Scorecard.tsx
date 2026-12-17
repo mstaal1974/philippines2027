@@ -277,7 +277,7 @@ function RoundCard(props: {
       <div className="panel coursehead">
         <div>
           <b>{c.name}</b>
-          <span className="muted">{c.layout} · {c.tee} tees · CR {c.rating} / Slope {c.slope}</span>
+          <span className="muted">{c.layout} · {c.tee} tees · {c.slope == null ? `No slope: you play off your index${c.extra ? ` + ${c.extra}` : ''}` : `CR ${c.rating ?? '–'} / Slope ${c.slope}`}</span>
         </div>
         {c.unconfirmed.length > 0 && <p className="warn">Still to confirm from the club card: {c.unconfirmed.join(', ')}.</p>}
       </div>
@@ -414,7 +414,7 @@ function Leaderboard({ grid }: { grid: Grid }) {
           ))}
         </ol>
       )}
-      <p className="muted small">Course handicaps use each player’s index with the course slope and rating. Net is shown against par for the holes played, so unfinished rounds compare fairly. “T” marks a tie.</p>
+      <p className="muted small">Course handicaps use each player’s index with the course slope and rating, where the course has them. Net is shown against par for the holes played, so unfinished rounds compare fairly. “T” marks a tie.</p>
     </>
   )
 }

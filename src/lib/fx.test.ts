@@ -20,7 +20,7 @@ describe('fx', () => {
   })
   it('formats money per currency', () => {
     expect(money(1500, 'PHP')).toBe('₱1,500')
-    expect(money(39.254, 'AUD')).toBe('$39.25')
+    expect(money(39.254, 'AUD')).toBe('A$39.25')
     expect(money(250000, 'INR')).toBe('₹2,50,000')
   })
 })
