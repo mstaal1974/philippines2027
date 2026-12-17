@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Icon } from '../components/Icon'
 import { Link } from 'react-router-dom'
 import { supabase, type Message, type Profile } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -88,7 +89,7 @@ export default function Admin() {
       <header className="pagehead"><h1>Admin</h1></header>
       {status && <p className="panel small" role="status">{status}</p>}
 
-      <Link className="btn primary" to="/tee-times/1">⛳ Set tee times &amp; groups</Link>
+      <Link className="btn primary" to="/tee-times/1"><Icon name="flag" size={20} />Set tee times &amp; groups</Link>
 
       <form className="panel form" onSubmit={addMember}>
         <h2 className="h-sm">Add a member</h2>
@@ -121,7 +122,7 @@ export default function Admin() {
                 <span className="avatar sm" style={{ background: colorOf(m.user_id) }}>{initials(byId[m.user_id])}</span>
                 <span className="grow clip">
                   <small className="muted">{nameOf(byId[m.user_id])} · {new Date(m.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</small>
-                  <br />{m.body ?? '📍 Shared location'}
+                  <br />{m.body ?? 'Shared location'}
                 </span>
                 <button className="btn sm ghost" onClick={() => deleteMessage(m)} aria-label="Delete message">Delete</button>
               </li>

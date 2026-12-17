@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Icon } from '../components/Icon'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf } from '../lib/members'
@@ -6,7 +7,7 @@ import { BackLink } from '../components/BackLink'
 
 type Doc = { id: number; title: string; category: string; path: string; is_private: boolean; uploaded_by: string; created_at: string }
 const CATEGORIES = ['Flights', 'Hotels', 'Golf', 'Transport', 'Other'] as const
-const icon: Record<string, string> = { Flights: '✈️', Hotels: '🏨', Golf: '⛳', Transport: '🚐', Other: '📄' }
+const icon: Record<string, string> = { Flights: 'plane', Hotels: 'bed', Golf: 'flag', Transport: 'car', Other: 'doc' }
 
 export default function Docs() {
   const { session } = useAuth()
@@ -89,7 +90,7 @@ export default function Docs() {
         if (!list.length) return null
         return (
           <section className="panel" key={cat}>
-            <h2 className="h-sm">{icon[cat]} {cat}</h2>
+            <h2 className="h-sm row" style={{ gap: 8 }}><Icon name={icon[cat]} size={20} />{cat}</h2>
             <ul className="people">
               {list.map(d => (
                 <li key={d.id}>

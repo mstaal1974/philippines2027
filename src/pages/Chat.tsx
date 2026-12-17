@@ -10,6 +10,7 @@ import { usePolls } from '../lib/polls'
 import PollCard from '../components/PollCard'
 import { useLongPress } from '../lib/useLongPress'
 import { markChatRead } from '../lib/unread'
+import { Skeleton } from '../components/Skeleton'
 
 export default function Chat() {
   const { session } = useAuth()
@@ -136,8 +137,8 @@ export default function Chat() {
     <div className="chat">
       <header className="pagehead"><h1>Group chat</h1></header>
       <div className="msgs" aria-live="polite" onScroll={onScroll}>
-        {!loaded && <div className="loading"><span className="spinner" /></div>}
-        {loaded && messages.length === 0 && <p className="empty muted">No messages yet. Say g’day 👋</p>}
+        {!loaded && <Skeleton rows={5} label="Loading messages" />}
+        {loaded && messages.length === 0 && <p className="empty muted">No messages yet. Say g’day.</p>}
         {messages.map(m => {
           const mine = m.user_id === me
           const who = byId[m.user_id]
@@ -151,7 +152,7 @@ export default function Chat() {
               <div className={`msg ${mine ? 'mine' : ''}`}>
                 <span className="avatar sm" style={{ background: colorOf(m.user_id) }}>{initials(who)}</span>
                 <Bubble onHold={m.body || mine || isAdmin ? () => setActionFor(m) : null}>
-                  <b className="who" style={{ color: colorOf(m.user_id) }}>{nameOf(who)}</b>
+                  <b className="who">{nameOf(who)}</b>
                   {m.poll_id != null && <PollCard pollId={m.poll_id} api={polls} compact />}
                   {m.lat != null && m.lng != null && <LocationCard lat={m.lat} lng={m.lng} />}
                   {m.body && <p>{m.body}</p>}
@@ -186,7 +187,7 @@ export default function Chat() {
         <button type="button" className="iconbtn" onClick={sendLocation} disabled={busy} aria-label="Send my location">
           {busy ? <span className="spinner sm" /> : <Icon name="locate" />}
         </button>
-        <Link className="iconbtn" to="/polls" aria-label="Create a poll">📊</Link>
+        <Link className="iconbtn" to="/polls" aria-label="Create a poll"><Icon name="poll" /></Link>
         <input aria-label="Message" placeholder="Message the group" value={text} maxLength={2000}
           onChange={e => setText(e.target.value)} enterKeyHint="send" />
         <button className="iconbtn accent" aria-label="Send" disabled={!text.trim()}><Icon name="send" /></button>
@@ -217,7 +218,7 @@ function LocationCard({ lat, lng }: { lat: number; lng: number }) {
         {img ? <img src={img} alt="Shared location on a map" loading="lazy" /> : <div className="locph"><Icon name="pin" size={32} /></div>}
       </a>
       <div className="locactions">
-        <span>📍 Shared location</span>
+        <span className="row" style={{ gap: 6 }}><Icon name="pin" size={16} />Shared location</span>
         <a href={directionsUrl(lat, lng)} target="_blank" rel="noreferrer">Directions</a>
       </div>
     </div>

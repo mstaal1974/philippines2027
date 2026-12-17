@@ -6,6 +6,7 @@ import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import { MAPS_KEY, MAP_ID, getPosition, geoError, directionsUrl, timeAgo } from '../lib/geo'
 import { days, mapsSearchUrl } from '../data/itinerary'
 import { notify } from '../lib/push'
+import { Skeleton } from '../components/Skeleton'
 
 const ANGELES = { lat: 15.16, lng: 120.59 }
 const SHARE_KEY = 'share-live-location'
@@ -125,7 +126,7 @@ export default function MapPage() {
       <section className="panel">
         <h2 className="h-sm">On the map</h2>
         {!loaded ? (
-          <div className="loading"><span className="spinner sm" /></div>
+          <Skeleton rows={2} label="Loading locations" />
         ) : locs.length === 0 ? (
           <p className="muted">Nobody is sharing right now.</p>
         ) : (

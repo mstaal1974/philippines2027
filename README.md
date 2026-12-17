@@ -2,12 +2,14 @@
 
 A mobile web app for the 20–26 February 2027 golf trip. It was built from the original slide deck and adds:
 
-- **Itinerary**: a home screen with the countdown, flight status, quick links, the route and hotels, and a day picker. The chosen day shows its flights, hotels, nights out and tee time, with a Directions button for each place.
+- **Itinerary**: a dashboard that changes with the trip. Before it: the countdown, who still needs to add flights, and the journey. During it: the next tee time and today's plan. After it: the leaderboard. Pick any day to see its timeline; tap an activity for directions, who's on a flight, or your tee group. **View all** shows the whole trip.
 - **Group chat**: realtime messages with a 📍 button that sends your current location as a map card.
 - **Scorecard**: hole-by-hole entry for rounds R1–R3. It works out course handicap (WHS: index × slope/113 + CR − par), strokes per hole by stroke index, net score and Stableford points. A live leaderboard shows Stableford or net totals across all three rounds. Any member can mark any player’s card.
 - **Map**: a live Google Map of everyone who turns on location sharing, plus links to every trip venue.
 - **Sign in** with an emailed magic link or a 6-digit code, through Supabase Auth.
 - You can install it to your phone’s home screen.
+
+Design tokens (colours, type, radii, motion) are at the top of `src/styles.css`; icons are Lucide, through `src/components/Icon.tsx`. Trip facts such as nights and rounds are worked out from `src/data/itinerary.ts` in `src/lib/trip.ts`.
 
 Stack: Vite + React + TypeScript, Supabase (Auth, Postgres, Realtime), Google Maps, hosted on Vercel.
 

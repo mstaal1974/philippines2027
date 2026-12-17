@@ -11,6 +11,7 @@ import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
 import { days } from '../data/itinerary'
 import { manilaToday } from '../lib/today'
 import { useLongPress } from '../lib/useLongPress'
+import { Skeleton } from '../components/Skeleton'
 import { saveScore, pendingScores, usePendingScores } from '../lib/scoreQueue'
 
 type Grid = Record<string, (number | null)[]> // key `${player}:${round}` → 18 holes
@@ -105,7 +106,7 @@ export default function Scorecard() {
         ))}
         <button role="tab" aria-selected={tab === 'board'} className={tab === 'board' ? 'on' : ''}
           onClick={() => nav('/scores/board')}>
-          🏆<small>Leaders</small>
+          <Icon name="trophy" size={20} /><small>Leaders</small>
         </button>
       </div>
 
@@ -121,7 +122,7 @@ export default function Scorecard() {
       {tab !== 'board' && <TeeBanner roundNo={tab} group={myGroup} mode={mode} setMode={setMode} />}
 
       {tab === 'board' ? (
-        loaded ? <Leaderboard grid={grid} /> : <div className="loading"><span className="spinner" /></div>
+        loaded ? <Leaderboard grid={grid} /> : <Skeleton rows={4} label="Loading leaderboard" />
       ) : groupMode && myGroup ? (
         <GroupCard
           roundNo={tab}

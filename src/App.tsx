@@ -15,6 +15,7 @@ import TeeTimes from './pages/TeeTimes'
 import Flights from './pages/Flights'
 import Docs from './pages/Docs'
 import Polls from './pages/Polls'
+import Journey from './pages/Journey'
 import { Icon } from './components/Icon'
 import Welcome, { useNeedsWelcome } from './components/Welcome'
 import ChangePassword from './components/ChangePassword'
@@ -35,6 +36,7 @@ export default function App() {
 }
 
 function Shell() {
+  const { pathname } = useLocation()
   const { me, loaded } = useMembers()
   const needsWelcome = useNeedsWelcome()
   if (!loaded) return <div className="splash"><div className="spinner" /></div>
@@ -45,6 +47,7 @@ function Shell() {
       <div className="shell">
         <ScrollToTop />
         <main className="view">
+          <div className="routefade" key={'/' + pathname.split('/')[1]}>
           <Routes>
             <Route path="/" element={<Itinerary />} />
             <Route path="/chat" element={<Chat />} />
@@ -57,9 +60,11 @@ function Shell() {
             <Route path="/flights" element={<Flights />} />
             <Route path="/docs" element={<Docs />} />
             <Route path="/polls" element={<Polls />} />
+            <Route path="/journey" element={<Journey />} />
             <Route path="/tee-times/:round" element={<TeeTimes />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </div>
         </main>
         <TabBar />
       </div>
@@ -68,9 +73,9 @@ function Shell() {
 
 /** Each tab also owns the pages you reach from it, so it stays lit on those pages. */
 const TABS = [
-  { to: '/', label: 'Itinerary', icon: 'calendar', owns: ['/', '/flights', '/docs'] },
+  { to: '/', label: 'Itinerary', icon: 'calendar', owns: ['/', '/flights', '/docs', '/journey'] },
   { to: '/chat', label: 'Chat', icon: 'chat', owns: ['/chat', '/polls'] },
-  { to: '/scores', label: 'Scores', icon: 'flag', owns: ['/scores', '/tee-times'] },
+  { to: '/scores', label: 'Scores', icon: 'trophy', owns: ['/scores', '/tee-times'] },
   { to: '/map', label: 'Map', icon: 'pin', owns: ['/map'] },
   { to: '/me', label: 'Me', icon: 'user', owns: ['/me', '/admin'] },
 ] as const
