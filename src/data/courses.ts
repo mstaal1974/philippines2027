@@ -15,8 +15,8 @@ export type Course = {
   unconfirmed: string[]
 }
 
-// Where rating/slope are unknown we use rating = par and slope = 113 (neutral):
-// course handicap then equals the player's handicap index.
+// No course applies a slope or rating (both null): course handicap is the player's
+// handicap index, plus any extra strokes the group has set for that course.
 
 export const courses: Record<string, Course> = {
   vista: {
@@ -37,11 +37,12 @@ export const courses: Record<string, Course> = {
     name: 'Mimosa Plus Golf Course',
     layout: 'Mountainview Course',
     tee: 'Gold / Blue / White',
-    rating: 72,
-    slope: 113,
+    // No slope or rating: everyone plays off their index.
+    rating: null,
+    slope: null,
     par: [5, 3, 4, 4, 5, 3, 4, 3, 4, 5, 4, 4, 5, 3, 4, 3, 4, 5],
     si: [3, 13, 5, 11, 9, 17, 1, 15, 7, 6, 12, 10, 2, 18, 4, 16, 14, 8],
-    unconfirmed: ['course rating', 'slope'],
+    unconfirmed: [],
   },
   hann: {
     id: 'hann',

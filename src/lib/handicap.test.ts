@@ -13,6 +13,10 @@ describe('handicap', () => {
     expect(courseHandicap(12.4, c)).toBe(12)
     expect(courseHandicap(27, c)).toBe(27)
   })
+  it('no course applies a slope or rating', () => {
+    for (const k of Object.values(courses)) expect([k.slope, k.rating]).toEqual([null, null])
+    expect(courseHandicap(15.6, courses.mimosa)).toBe(16)
+  })
   it('Hann Reserve adds 2 to everyone', () => {
     expect(courseHandicap(12.4, courses.hann)).toBe(14)
     expect(courseHandicap(0, courses.hann)).toBe(2)
