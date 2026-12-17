@@ -1,10 +1,13 @@
 import type { Course } from '../data/courses'
 
-/** WHS course handicap: HI × (Slope / 113) + (Course Rating − Par), rounded. */
+/**
+ * WHS course handicap: HI × (Slope / 113) + (Course Rating − Par), rounded.
+ * A course with no slope or rating set uses the index as it is.
+ */
 export function courseHandicap(index: number | null | undefined, course: Course, allowance = 1): number {
   if (index == null || Number.isNaN(index)) return 0
   const par = course.par.reduce((a, b) => a + b, 0)
-  const ch = index * (course.slope / 113) + (course.rating - par)
+  const ch = index * ((course.slope ?? 113) / 113) + ((course.rating ?? par) - par)
   return Math.round(Math.round(ch) * allowance)
 }
 

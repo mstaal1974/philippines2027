@@ -9,6 +9,10 @@ describe('handicap', () => {
     expect(courseHandicap(18, { ...c, slope: 113, rating: 72 })).toBe(18)
     expect(courseHandicap(10.4, { ...c, slope: 130, rating: 73.5 })).toBe(13) // 11.96 + 1.5 = 13.46
   })
+  it('the Vista uses no slope: course handicap is the index', () => {
+    expect(courseHandicap(12.4, c)).toBe(12)
+    expect(courseHandicap(27, c)).toBe(27)
+  })
   it('allocates strokes by stroke index', () => {
     expect(strokesOnHole(18, 18)).toBe(1)
     expect(strokesOnHole(20, 1)).toBe(2)
