@@ -16,6 +16,9 @@ import Flights from './pages/Flights'
 import Docs from './pages/Docs'
 import Polls from './pages/Polls'
 import Journey from './pages/Journey'
+import Currency from './pages/Currency'
+import Costs from './pages/Costs'
+import CostForm from './pages/CostForm'
 import { Icon } from './components/Icon'
 import Welcome, { useNeedsWelcome } from './components/Welcome'
 import ChangePassword from './components/ChangePassword'
@@ -61,6 +64,10 @@ function Shell() {
             <Route path="/docs" element={<Docs />} />
             <Route path="/polls" element={<Polls />} />
             <Route path="/journey" element={<Journey />} />
+            <Route path="/currency" element={<Currency />} />
+            <Route path="/costs" element={<Costs />} />
+            <Route path="/costs/new" element={<CostForm />} />
+            <Route path="/costs/:id" element={<CostForm />} />
             <Route path="/tee-times/:round" element={<TeeTimes />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -73,7 +80,7 @@ function Shell() {
 
 /** Each tab also owns the pages you reach from it, so it stays lit on those pages. */
 const TABS = [
-  { to: '/', label: 'Itinerary', icon: 'calendar', owns: ['/', '/flights', '/docs', '/journey'] },
+  { to: '/', label: 'Itinerary', icon: 'calendar', owns: ['/', '/flights', '/docs', '/journey', '/currency', '/costs'] },
   { to: '/chat', label: 'Chat', icon: 'chat', owns: ['/chat', '/polls'] },
   { to: '/scores', label: 'Scores', icon: 'trophy', owns: ['/scores', '/tee-times'] },
   { to: '/map', label: 'Map', icon: 'pin', owns: ['/map'] },

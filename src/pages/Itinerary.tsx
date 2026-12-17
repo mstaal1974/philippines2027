@@ -12,6 +12,8 @@ import { useFlights } from '../lib/flights'
 import { usePolls } from '../lib/polls'
 import { useLeaders } from '../lib/leaders'
 import { manilaToday } from '../lib/today'
+import { balances, useLedger } from '../lib/ledger'
+import { useMoney } from '../lib/useMoney'
 import { dateRange, dayIcon, daysUntilStart, phaseOf, plural, stops, totalNights, totalRounds, type Phase } from '../lib/trip'
 
 export default function Itinerary() {
@@ -160,6 +162,10 @@ function QuickAccess({ today }: { today: string }) {
   const polls = usePolls()
   const active = polls.polls.filter(p => !p.closed).length
   const roundToday = days.find(d => d.date === today)?.round
+  const { session } = useAuth()
+  const ledger = useLedger()
+  const { show } = useMoney()
+  const mine = balances(ledger.expenses, ledger.settlements)[session!.user.id] ?? 0
   return (
     <nav className="quick" aria-label="Trip tools">
       <Link to="/flights"><Icon name="plane" size={26} />Flights</Link>
@@ -168,6 +174,8 @@ function QuickAccess({ today }: { today: string }) {
       </Link>
       <Link to="/docs"><Icon name="doc" size={26} />Docs</Link>
       <Link to="/polls"><Icon name="poll" size={26} />Polls{active > 0 && <small>({active} active)</small>}</Link>
+      <Link to="/costs"><Icon name="wallet" size={26} />Costs{Math.abs(mine) >= 100 && <small>{mine > 0 ? 'Owed ' : 'Owe '}{show(mine)}</small>}</Link>
+      <Link to="/currency"><Icon name="money" size={26} />Currency</Link>
     </nav>
   )
 }
