@@ -74,12 +74,14 @@ export function parseAmount(s: string): number | null {
 
 const LOCALE: Record<Home | 'PHP', string> = { PHP: 'en-PH', AUD: 'en-AU', INR: 'en-IN' }
 
-/** Money with its symbol: ₱1,500, $39.25, ₹3,240. Pesos and rupees drop the cents above 100. */
+/** Money with its symbol: ₱1,500, A$39.25, ₹3,240. Pesos and rupees drop the cents above 100. */
 export function money(n: number, cur: Home | 'PHP') {
   const cents = cur === 'AUD' || n < 100
-  return new Intl.NumberFormat(LOCALE[cur], {
+  const s = new Intl.NumberFormat(LOCALE[cur], {
     style: 'currency', currency: cur, minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0,
   }).format(n)
+  // "A$" so dollars can't be mistaken for another currency in a mixed group.
+  return cur === 'AUD' ? s.replace('$', 'A$') : s
 }
 
 /** A number for an input box, without the symbol. */

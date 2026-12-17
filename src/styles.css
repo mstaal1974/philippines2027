@@ -339,9 +339,9 @@ label { font-size: 14px; font-weight: 600; color: var(--soft); }
 .progress > svg:last-child { color: var(--soft); flex: none; }
 
 /* Quick access */
-.quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.quick a { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 72px; padding: 6px 2px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 700; text-align: center; line-height: 1.2; border-radius: var(--r-sm); transition: background var(--fast) var(--ease); }
-.quick a + a { border-left: 1px solid var(--line); border-radius: 0; }
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; }
+.quick a { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 72px; padding: 6px 2px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 700; text-align: center; line-height: 1.2; border-radius: var(--r-sm); transition: background var(--fast) var(--ease); }
+.quick a:not(:nth-child(3n + 1)) { border-left: 1px solid var(--line); border-radius: 0; }
 .quick a:hover { background: rgba(18, 61, 48, .04); }
 .quick svg { color: var(--forest); margin-bottom: 2px; }
 .quick small { font-size: 12px; font-weight: 500; color: var(--soft); }
@@ -471,3 +471,56 @@ label { font-size: 14px; font-weight: 600; color: var(--soft); }
 .fxlist li + li { border-top: 1px solid var(--line); }
 .fxlist button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 48px; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; padding: 0; }
 .fxlist button span { color: var(--soft); }
+
+/* ── Costs ── */
+.costs, .costform { display: grid; gap: 14px; }
+.costhero { padding: 18px; display: grid; gap: 4px; }
+.costhero h2 { font-size: 22px; margin: 0; }
+.costhero h2 b { font-weight: 800; }
+.costhero.up h2 b { color: var(--ok); }
+.costhero.down h2 b { color: var(--terra-ink); }
+.costhero p { margin: 0 0 8px; font-size: 14px; }
+.costhero .btn { justify-self: start; }
+.costday h3 { font-size: 13px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; margin: 4px 4px 8px; }
+.costlist { list-style: none; margin: 0; padding: 0 14px; }
+.costlist li + li { border-top: 1px solid var(--line); }
+.costlist a { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--ink); text-decoration: none; min-height: 60px; }
+.costicon { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--sage-soft); color: var(--forest); }
+.costmain { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.costmain b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.costmain small, .costamt small { font-size: 12.5px; color: var(--soft); }
+.costamt { display: grid; justify-items: end; gap: 2px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.costpanel { padding: 16px; }
+.costpanel h2 { font-size: 17px; margin: 0 0 8px; }
+.costpanel .fine, .costform .fine { font-size: 12.5px; margin: 8px 0 0; }
+.fine.warn { color: var(--warn-ink); font-weight: 600; }
+.transfers, .balances { list-style: none; margin: 0; padding: 0; }
+.transfers li, .balances li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; }
+.transfers li + li, .balances li + li { border-top: 1px solid var(--line); }
+.transfers li > span:first-child, .balances li > span:first-child { flex: 1; min-width: 0; }
+.transfers li.me, .balances li.me { background: var(--sage-soft); margin: 0 -10px; padding: 6px 10px; border-radius: 10px; }
+.balances b { font-variant-numeric: tabular-nums; }
+.balances .up { color: var(--ok); }
+.balances .down { color: var(--terra-ink); }
+.costfields { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+.costfields > label { display: grid; gap: 4px; }
+.costamount { display: grid; gap: 8px; }
+.costamount > label, .splithead .lbl { font-size: 14px; font-weight: 600; color: var(--soft); }
+.costamount .fxamount div { background: var(--card); }
+.catpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.catpick button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+.catpick button svg { color: var(--forest); }
+.catpick button.on { background: var(--forest); border-color: var(--forest); color: #fff; }
+.catpick button.on svg { color: #fff; }
+.splithead { display: grid; gap: 8px; }
+.quickpick { display: flex; gap: 6px; flex-wrap: wrap; }
+.splitlist { list-style: none; margin: 0; padding: 4px 14px; }
+.splitlist li { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.splitlist li + li { border-top: 1px solid var(--line); }
+.splitlist .check { flex: 1; min-width: 0; }
+.splitlist li:not(.on) .check { color: var(--soft); }
+.splitper { font-variant-numeric: tabular-nums; font-weight: 700; }
+.splitinput { width: 110px; min-height: 40px; text-align: right; }
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+.stepper b { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
