@@ -11,6 +11,7 @@ import PollCard from '../components/PollCard'
 import { useLongPress } from '../lib/useLongPress'
 import { markChatRead } from '../lib/unread'
 import { Skeleton } from '../components/Skeleton'
+import { EmojiPicker } from '../components/EmojiPicker'
 
 export default function Chat() {
   const { session } = useAuth()
@@ -26,6 +27,8 @@ export default function Chat() {
   const atBottom = useRef(true)
   const [newBelow, setNewBelow] = useState(0)
   const [actionFor, setActionFor] = useState<Message | null>(null)
+  const [emojiOpen, setEmojiOpen] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const me = session!.user.id
 
   useEffect(() => {
@@ -94,11 +97,24 @@ export default function Chat() {
     const body = text.trim()
     if (!body) return
     setText('')
+    setEmojiOpen(false)
     try {
       await post({ body })
     } catch (err) {
       setText(body)
       setError((err as Error).message)
+    }
+  }
+
+  /** Puts the emoji where the cursor is (or at the end), and keeps the cursor after it. */
+  const addEmoji = (e: string) => {
+    const el = inputRef.current
+    const at = el && document.activeElement === el ? [el.selectionStart ?? text.length, el.selectionEnd ?? text.length] : [text.length, text.length]
+    const next = (text.slice(0, at[0]) + e + text.slice(at[1])).slice(0, 2000)
+    setText(next)
+    if (el && document.activeElement === el) {
+      const pos = at[0] + e.length
+      requestAnimationFrame(() => el.setSelectionRange(pos, pos))
     }
   }
 
@@ -188,8 +204,15 @@ export default function Chat() {
           {busy ? <span className="spinner sm" /> : <Icon name="locate" />}
         </button>
         <Link className="iconbtn" to="/polls" aria-label="Create a poll"><Icon name="poll" /></Link>
-        <input aria-label="Message" placeholder="Message the group" value={text} maxLength={2000}
-          onChange={e => setText(e.target.value)} enterKeyHint="send" />
+        <div className="msgbox">
+          <input ref={inputRef} aria-label="Message" placeholder="Message the group" value={text} maxLength={2000}
+            onChange={e => setText(e.target.value)} enterKeyHint="send" />
+          <button type="button" className="emojibtn" data-emoji-toggle aria-label="Add an emoji" aria-expanded={emojiOpen}
+            onMouseDown={e => e.preventDefault()} onClick={() => setEmojiOpen(o => !o)}>
+            <Icon name="smile" size={22} />
+          </button>
+          {emojiOpen && <EmojiPicker onPick={addEmoji} onClose={() => setEmojiOpen(false)} />}
+        </div>
         <button className="iconbtn accent" aria-label="Send" disabled={!text.trim()}><Icon name="send" /></button>
       </form>
     </div>
