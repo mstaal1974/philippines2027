@@ -4,6 +4,7 @@ import { days, trip, mapsSearchUrl, type Day } from '../data/itinerary'
 import { rounds } from '../data/courses'
 import { Icon } from '../components/Icon'
 import DayTimeline from '../components/DayTimeline'
+import { ETravelCard } from '../components/ETravel'
 import { Skeleton } from '../components/Skeleton'
 import { useAuth } from '../lib/auth'
 import { useMembers, nameOf, colorOf, initials } from '../lib/members'
@@ -53,6 +54,7 @@ export default function Itinerary() {
           />
         </div>
         <div className="home-side">
+          {phase !== 'after' && <ETravelCard />}
           {phase !== 'after' && <GroupProgress />}
           <QuickAccess today={today} />
           <div className="sechead">

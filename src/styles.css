@@ -524,3 +524,18 @@ label { font-size: 14px; font-weight: 600; color: var(--soft); }
 .stepper { display: inline-flex; align-items: center; gap: 6px; }
 .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
 .stepper b { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ── eTravel reminder ── */
+.etravel { display: grid; gap: 8px; padding: 16px; }
+.etravel h2 { font-size: 20px; margin: 0; }
+.etravel p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.etravel .eyebrow { color: var(--soft); }
+.etravel.open { border: 2px solid var(--terra); }
+.etravel.open .eyebrow { color: var(--terra-ink); }
+.etwhen { display: flex; gap: 8px; align-items: flex-start; color: var(--ink); }
+.etwhen svg { flex: none; margin-top: 2px; color: var(--forest); }
+.etwarn { padding: 8px 12px; border-radius: var(--r-sm); background: var(--warn-soft); color: var(--warn-ink); font-size: 13.5px !important; }
+.etravel .row { gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.etravel.done { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.etravel.done p { flex: 1; font-size: 14px; }
+.eticon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--sage-soft); color: var(--ok); }
