@@ -37,12 +37,13 @@ export function useWeather(date: string | null) {
   return w
 }
 
+/** [icon name, words] for an Open-Meteo weather code. */
 export function describe(code: number): [string, string] {
-  if (code === 0) return ['☀️', 'Sunny']
-  if (code <= 2) return ['🌤️', 'Partly cloudy']
-  if (code === 3) return ['☁️', 'Cloudy']
-  if (code <= 48) return ['🌫️', 'Fog']
-  if (code <= 67 || (code >= 80 && code <= 82)) return ['🌧️', 'Showers']
-  if (code >= 95) return ['⛈️', 'Thunderstorms']
-  return ['🌦️', 'Mixed']
+  if (code === 0) return ['sun', 'Sunny']
+  if (code <= 2) return ['cloudsun', 'Partly cloudy']
+  if (code === 3) return ['cloud', 'Cloudy']
+  if (code <= 48) return ['fog', 'Fog']
+  if (code <= 67 || (code >= 80 && code <= 82)) return ['rain', 'Showers']
+  if (code >= 95) return ['storm', 'Thunderstorms']
+  return ['mixed', 'Mixed']
 }

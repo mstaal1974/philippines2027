@@ -29,10 +29,14 @@ export const trip = {
   ],
   overview:
     'Fly into Manila, run north to Angeles City for three rounds and the nightlife, then back to the airport hotel before heading home.',
+  name: 'Manila & Angeles City',
+  /** Wide photo for the top of the dashboard. `cover` is the fallback. */
+  hero: '/img/vista.jpg',
+  /** Where the group sleeps, in order: check-in date to check-out date. Nights and rounds are worked out from these. */
   stops: [
-    { name: 'Manila', detail: '20 Feb · New Coast Hotel Manila', image: '/img/manila.jpg' },
-    { name: 'Angeles City', detail: '21–25 Feb · Central Park Tower Resort', image: '/img/angeles.jpg' },
-    { name: 'Pasay, Manila', detail: '25 Feb · Hilton (airport)', image: '/img/hilton-pasay.jpg' },
+    { name: 'Manila', hotel: 'New Coast Hotel Manila', from: '2027-02-20', to: '2027-02-21', image: '/img/manila.jpg', place: 'New Coast Hotel Manila' },
+    { name: 'Angeles City', hotel: 'Central Park Tower Resort', from: '2027-02-21', to: '2027-02-25', image: '/img/angeles.jpg', place: 'Central Park Tower Resort Angeles City' },
+    { name: 'Pasay, Manila', hotel: 'Hilton (Airport)', from: '2027-02-25', to: '2027-02-26', image: '/img/hilton-pasay.jpg', place: 'Hilton Manila Pasay' },
   ],
 }
 

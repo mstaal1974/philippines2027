@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from '../components/Icon'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -96,7 +97,7 @@ export default function TeeTimes() {
       {isAdmin && (
         <div className="row gap">
           <button className="btn primary" onClick={addGroup}>Add group</button>
-          {groups.length > 0 && <button className="btn ghost" onClick={sendNotice}>🔔 Notify everyone</button>}
+          {groups.length > 0 && <button className="btn ghost" onClick={sendNotice}><Icon name="bell" size={20} />Notify everyone</button>}
         </div>
       )}
       {isAdmin && unassigned.length > 0 && groups.length > 0 && (

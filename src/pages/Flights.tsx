@@ -5,6 +5,7 @@ import { useMembers, nameOf, colorOf, initials } from '../lib/members'
 import { useFlights, fmtTime, fmtDate, type Flight } from '../lib/flights'
 import { groupFlights } from '../data/itinerary'
 import { BackLink } from '../components/BackLink'
+import { Icon } from '../components/Icon'
 
 type Draft = Omit<Flight, 'id' | 'user_id'> & { id?: number }
 const blank: Draft = {
@@ -141,7 +142,7 @@ function Board(props: {
               <small className="muted">{when === 'arrive' ? 'lands ' : 'departs '}{fmtDate(when === 'arrive' ? f.arrive_date : f.depart_date)}</small>
             </span>
             {isAdmin && f.user_id !== uid && (
-              <button className="link danger-link" onClick={() => onRemove(f)} aria-label="Delete flight">✕</button>
+              <button className="link danger-link" onClick={() => onRemove(f)} aria-label="Delete flight"><Icon name="close" size={18} /></button>
             )}
           </li>
         ))}

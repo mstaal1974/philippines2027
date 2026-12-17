@@ -18,7 +18,7 @@ export default function PollCard({ pollId, api, compact }: { pollId: number; api
 
   return (
     <div className={`pollcard ${compact ? 'compact' : ''}`}>
-      <b className="pollq">📊 {poll.question}</b>
+      <b className="pollq">{poll.question}</b>
       <small className="muted">
         {poll.closed ? 'Closed' : poll.multi ? 'Pick any' : 'Pick one'} · {voters} voted
       </small>
