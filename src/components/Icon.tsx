@@ -1,5 +1,5 @@
 import {
-  ArrowDownUp, Banknote, BedDouble, Bell, Calendar, Car, ChartColumn, ChevronDown, ChevronLeft, ChevronRight, Circle, Clock, FileText,
+  ArrowDownUp, Banknote, Smile, BedDouble, Bell, Calendar, Car, ChartColumn, ChevronDown, ChevronLeft, ChevronRight, Circle, Clock, FileText,
   FlagTriangleRight, LocateFixed, MapPin, Martini, MessageCircle, Minus, Navigation, Plane, Plus, SendHorizontal,
   Share, Sun, Trophy, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, CloudSunRain, X, User, Users, UtensilsCrossed, type LucideIcon,
 } from 'lucide-react'
@@ -8,6 +8,7 @@ import {
 const icons: Record<string, LucideIcon> = {
   calendar: Calendar,
   money: Banknote,
+  smile: Smile,
   swap: ArrowDownUp,
   chat: MessageCircle,
   flag: FlagTriangleRight,

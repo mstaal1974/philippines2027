@@ -182,6 +182,14 @@ label { font-size: 14px; font-weight: 600; color: var(--soft); }
 .locactions a { color: var(--forest); font-weight: 700; text-decoration: none; }
 .composer { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--card); }
 .composer input { border-radius: 24px; min-height: 44px; background: var(--bg); }
+.msgbox { position: relative; flex: 1; min-width: 0; display: flex; }
+.msgbox input { flex: 1; min-width: 0; padding-right: 46px; }
+.emojibtn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--soft); cursor: pointer; transition: color var(--fast) var(--ease), background var(--fast) var(--ease); }
+.emojibtn[aria-expanded=true], .emojibtn:hover { color: var(--forest); background: var(--sage-soft); }
+.emojipanel { position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 30; width: min(320px, calc(100vw - 20px)); display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 8px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(23, 43, 36, .16); animation: sheetin var(--fast) var(--ease); }
+.emojipanel button { height: 46px; border: 0; border-radius: var(--r-sm); background: none; font-size: 26px; line-height: 1; cursor: pointer; transition: background var(--fast) var(--ease), transform var(--fast) var(--ease); }
+.emojipanel button:hover { background: var(--sage-soft); }
+.emojipanel button:active { transform: scale(.88); }
 .chat-error { margin: 0 12px 6px; }
 .newbelow { position: absolute; left: 50%; transform: translateX(-50%); bottom: 72px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--forest); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: var(--shadow); }
 .sheet-backdrop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 43, 36, .4); animation: fadein var(--fast) var(--ease); }
