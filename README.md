@@ -3,6 +3,7 @@
 A mobile web app for the 20–26 February 2027 golf trip. It was built from the original slide deck and adds:
 
 - **Itinerary**: a dashboard that changes with the trip. Before it: the countdown, who still needs to add flights, and the journey. During it: the next tee time and today's plan. After it: the leaderboard. Pick any day to see its timeline; tap an activity for directions, who's on a flight, or your tee group. **View all** shows the whole trip.
+- **eTravel reminder**: until you land, the dashboard reminds everyone to register on the free, official [etravel.gov.ph](https://etravel.gov.ph) (or the eGovPH app) within 72 hours before arriving in Manila, and to save the QR code. The window is worked out from your own flight into MNL (or the first trip day); the card turns urgent once it opens. **I've done it** is remembered on that phone.
 - **Currency**: pesos to and from Australian dollars or Indian rupees, using the European Central Bank's daily rate (from frankfurter.dev, no key needed). Each phone remembers its currency and the last rate, so it works without signal.
 - **Group chat**: realtime messages with a 📍 button that sends your current location as a map card.
 - **Scorecard**: hole-by-hole entry for rounds R1–R3. It works out course handicap (WHS: index × slope/113 + CR − par), strokes per hole by stroke index, net score and Stableford points. A live leaderboard shows Stableford or net totals across all three rounds. Any member can mark any player’s card.
