@@ -7,6 +7,8 @@ export type Course = {
   /** null: not used, so the course handicap is the player's index (rating taken as par, slope as 113). */
   rating: number | null
   slope: number | null
+  /** Extra strokes everyone gets at this course, added to their course handicap. */
+  extra?: number
   par: number[] // 18 holes
   si: number[] // stroke index, 18 holes
   /** Values still to be confirmed from the club's card, e.g. ['stroke index']. Empty once complete. */
@@ -46,8 +48,10 @@ export const courses: Record<string, Course> = {
     name: 'Hann Reserve',
     layout: 'Dragon’s Landing · 7,255 yds',
     tee: '72·M',
-    rating: 74.7,
-    slope: 143,
+    // Group rule: no slope or rating; everyone plays off their index plus 2.
+    rating: null,
+    slope: null,
+    extra: 2,
     par: [4, 4, 5, 4, 3, 5, 4, 3, 4, 4, 4, 3, 4, 5, 4, 3, 5, 4],
     // ⚠️ Placeholder stroke index — not on the card supplied. Replace with the club's values.
     si: [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18],

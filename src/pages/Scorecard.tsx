@@ -277,7 +277,7 @@ function RoundCard(props: {
       <div className="panel coursehead">
         <div>
           <b>{c.name}</b>
-          <span className="muted">{c.layout} · {c.tee} tees · {c.slope == null ? 'No slope: you play off your index' : `CR ${c.rating ?? '–'} / Slope ${c.slope}`}</span>
+          <span className="muted">{c.layout} · {c.tee} tees · {c.slope == null ? `No slope: you play off your index${c.extra ? ` + ${c.extra}` : ''}` : `CR ${c.rating ?? '–'} / Slope ${c.slope}`}</span>
         </div>
         {c.unconfirmed.length > 0 && <p className="warn">Still to confirm from the club card: {c.unconfirmed.join(', ')}.</p>}
       </div>

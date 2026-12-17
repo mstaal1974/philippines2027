@@ -13,6 +13,11 @@ describe('handicap', () => {
     expect(courseHandicap(12.4, c)).toBe(12)
     expect(courseHandicap(27, c)).toBe(27)
   })
+  it('Hann Reserve adds 2 to everyone', () => {
+    expect(courseHandicap(12.4, courses.hann)).toBe(14)
+    expect(courseHandicap(0, courses.hann)).toBe(2)
+    expect(courseHandicap(null, courses.hann)).toBe(0)
+  })
   it('allocates strokes by stroke index', () => {
     expect(strokesOnHole(18, 18)).toBe(1)
     expect(strokesOnHole(20, 1)).toBe(2)
