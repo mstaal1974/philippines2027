@@ -8,6 +8,11 @@ import { courseHandicap, strokesOnHole, cardTotals, stablefordPoints } from '../
 import { Icon } from '../components/Icon'
 import { QuickHandicap } from '../components/Welcome'
 import { useTeeSheet, fmtTeeTime, type Group } from '../lib/teesheet'
+import { days } from '../data/itinerary'
+import { manilaToday } from '../lib/today'
+import { useLongPress } from '../lib/useLongPress'
+import { Skeleton } from '../components/Skeleton'
+import { saveScore, pendingScores, usePendingScores } from '../lib/scoreQueue'
 
 type Grid = Record<string, (number | null)[]> // key `${player}:${round}` → 18 holes
 
@@ -19,11 +24,12 @@ export default function Scorecard() {
   const { members, byId } = useMembers()
   const params = useParams()
   const nav = useNavigate()
-  const tab = params.round === 'board' ? 'board' : Math.min(3, Math.max(1, Number(params.round) || 1))
+  const tab = params.round === 'board' ? 'board' : params.round ? Math.min(3, Math.max(1, Number(params.round) || 1)) : defaultTab()
   const [grid, setGrid] = useState<Grid>({})
   const [playerId, setPlayerId] = useState(session!.user.id)
   const [hole, setHole] = useState(0)
-  const [error, setError] = useState<string | null>(null)
+  const [loaded, setLoaded] = useState(false)
+  const pending = usePendingScores()
   const sheet = useTeeSheet()
   const myGroup = tab === 'board' ? null : sheet.groupOf(tab, session!.user.id)
   const [mode, setMode] = useState<'group' | 'card'>('group')
@@ -49,7 +55,14 @@ export default function Scorecard() {
         return next
       })
 
-    supabase.from('scores').select('player_id, round_no, hole, strokes').then(({ data }) => data && apply(data as Score[]))
+    supabase
+      .from('scores')
+      .select('player_id, round_no, hole, strokes')
+      .then(({ data }) => {
+        // Scores still waiting to sync on this phone are newer than the server's copy.
+        apply([...((data as Score[] | null) ?? []), ...(pendingScores() as Score[])])
+        setLoaded(true)
+      })
     const ch = supabase
       .channel('scores')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'scores' }, p => {
@@ -71,7 +84,7 @@ export default function Scorecard() {
       arr[h] = strokes
       return { ...g, [k]: arr }
     })
-    const { error } = await supabase.from('scores').upsert({
+    await saveScore({
       player_id: pid,
       round_no: roundNo,
       hole: h + 1,
@@ -79,7 +92,6 @@ export default function Scorecard() {
       entered_by: session!.user.id,
       updated_at: new Date().toISOString(),
     })
-    setError(error ? `Not saved: ${error.message}` : null)
   }
 
   return (
@@ -94,14 +106,23 @@ export default function Scorecard() {
         ))}
         <button role="tab" aria-selected={tab === 'board'} className={tab === 'board' ? 'on' : ''}
           onClick={() => nav('/scores/board')}>
-          🏆<small>Leaders</small>
+          <Icon name="trophy" size={20} /><small>Leaders</small>
         </button>
       </div>
+
+      {pending.count > 0 && (
+        <div className="syncbar" role="status">
+          <span className="grow">
+            <b>{pending.count} score{pending.count === 1 ? '' : 's'} not synced yet.</b> They’re saved on this phone and will send when you have signal.
+          </span>
+          <button className="btn sm ghost" onClick={() => pending.retryNow()}>Retry</button>
+        </div>
+      )}
 
       {tab !== 'board' && <TeeBanner roundNo={tab} group={myGroup} mode={mode} setMode={setMode} />}
 
       {tab === 'board' ? (
-        <Leaderboard grid={grid} />
+        loaded ? <Leaderboard grid={grid} /> : <Skeleton rows={4} label="Loading leaderboard" />
       ) : groupMode && myGroup ? (
         <GroupCard
           roundNo={tab}
@@ -124,9 +145,15 @@ export default function Scorecard() {
           byId={byId}
         />
       )}
-      {error && <p className="error" role="alert">{error}</p>}
     </div>
   )
+}
+
+/** Today's round during a round day, the next round before it, the leaderboard once all three are done. */
+function defaultTab(): number | 'board' {
+  const today = manilaToday()
+  const next = days.find(d => d.round && d.date >= today)
+  return next?.round ? next.round.no : 'board'
 }
 
 function TeeBanner(props: { roundNo: number; group: Group | null; mode: 'group' | 'card'; setMode: (m: 'group' | 'card') => void }) {
@@ -202,17 +229,20 @@ function GroupCard(props: {
                 </small>
               </span>
               <button className="iconbtn" onClick={() => bump(-1)} aria-label={`${nameOf(p)} one fewer`}><Icon name="minus" /></button>
-              <button className={`gstrokes ${scoreClass(cur, par)}`} onClick={() => cur == null ? onChange(pid, hole, par) : onChange(pid, hole, null)}
-                aria-label={cur == null ? `Set ${nameOf(p)} to par` : `Clear ${nameOf(p)}`}>
-                {cur ?? '–'}
-              </button>
+              <ScoreButton
+                className={`gstrokes ${scoreClass(cur, par)}`}
+                value={cur}
+                label={nameOf(p)}
+                onSetPar={() => onChange(pid, hole, par)}
+                onClear={() => onChange(pid, hole, null)}
+              />
               <button className="iconbtn" onClick={() => bump(1)} aria-label={`${nameOf(p)} one more`}><Icon name="plus" /></button>
             </li>
           )
         })}
       </ul>
       <div className="holefoot">
-        <span className="small muted">• shot · tap score to clear</span>
+        <span className="small muted">• shot · hold a score to clear it</span>
         <button className="btn primary sm" onClick={() => setHole((hole + 1) % 18)} disabled={hole === lastHole}>Next hole</button>
       </div>
     </div>
@@ -350,11 +380,12 @@ function Leaderboard({ grid }: { grid: Grid }) {
             per,
             played,
             points: per.reduce((a, t) => a + t.points, 0),
-            net: per.reduce((a, t) => a + t.net, 0),
+            // Net strokes against par for the holes played, so part-finished rounds compare fairly.
+            netToPar: per.reduce((a, t) => a + netToPar(t), 0),
           }
         })
         .filter(r => r.played > 0)
-        .sort((a, b) => (mode === 'points' ? b.points - a.points : a.net - b.net)),
+        .sort((a, b) => (mode === 'points' ? b.points - a.points || b.played - a.played : a.netToPar - b.netToPar || b.played - a.played)),
     [members, grid, mode],
   )
 
@@ -362,7 +393,7 @@ function Leaderboard({ grid }: { grid: Grid }) {
     <>
       <div className="seg small">
         <button className={mode === 'points' ? 'on' : ''} onClick={() => setMode('points')}>Stableford</button>
-        <button className={mode === 'net' ? 'on' : ''} onClick={() => setMode('net')}>Net strokes</button>
+        <button className={mode === 'net' ? 'on' : ''} onClick={() => setMode('net')}>Net to par</button>
       </div>
       {rows.length === 0 ? (
         <p className="empty muted">No scores yet. Leaders appear once the first card goes in.</p>
@@ -370,24 +401,52 @@ function Leaderboard({ grid }: { grid: Grid }) {
         <ol className="board">
           {rows.map((r, i) => (
             <li key={r.m.id}>
-              <span className="pos">{i + 1}</span>
+              <span className="pos">{position(rows.map(x => (mode === 'points' ? x.points : x.netToPar)), i)}</span>
               <span className="avatar" style={{ background: colorOf(r.m.id) }}>{initials(r.m)}</span>
               <span className="grow">
                 <b>{nameOf(r.m)}</b>
                 <small className="muted">
-                  {r.per.map((t, j) => `R${j + 1} ${t.holesPlayed ? (mode === 'points' ? t.points : t.net) + (t.holesPlayed < 18 ? ` (${t.holesPlayed})` : '') : '–'}`).join(' · ')}
+                  {r.per.map((t, j) => `R${j + 1} ${t.holesPlayed ? (mode === 'points' ? t.points : fmtToPar(netToPar(t))) + (t.holesPlayed < 18 ? ` (thru ${t.holesPlayed})` : '') : '–'}`).join(' · ')}
                 </small>
               </span>
-              <b className="score">{mode === 'points' ? r.points : r.net}</b>
+              <b className="score">{mode === 'points' ? r.points : fmtToPar(r.netToPar)}</b>
             </li>
           ))}
         </ol>
       )}
-      <p className="muted small">Course handicaps use each player’s index with the course slope and rating. Partial rounds show holes played in brackets.</p>
+      <p className="muted small">Course handicaps use each player’s index with the course slope and rating. Net is shown against par for the holes played, so unfinished rounds compare fairly. “T” marks a tie.</p>
     </>
   )
 }
 
+/** Score button: tap an empty score to set par; hold (or press Delete) to clear it. */
+function ScoreButton(props: { className: string; value: number | null; label: string; onSetPar: () => void; onClear: () => void }) {
+  const { className, value, label, onSetPar, onClear } = props
+  const hold = useLongPress(value == null ? null : onClear, 550)
+  return (
+    <button
+      className={`${className} holdable`}
+      {...hold.handlers}
+      onClick={() => {
+        if (!hold.wasHeld() && value == null) onSetPar()
+      }}
+      onKeyDown={e => {
+        if ((e.key === 'Delete' || e.key === 'Backspace') && value != null) onClear()
+      }}
+      aria-label={value == null ? `Set ${label} to par` : `${label}: ${value}. Hold or press Delete to clear`}
+    >
+      {value ?? '–'}
+    </button>
+  )
+}
+
+const netToPar = (t: { toPar: number; gross: number; net: number }) => t.toPar - (t.gross - t.net)
+/** Leaderboard position, with "T" for ties. `vals` is already sorted. */
+function position(vals: number[], i: number) {
+  const first = vals.indexOf(vals[i])
+  const tied = vals.lastIndexOf(vals[i]) !== first
+  return `${tied ? 'T' : ''}${first + 1}`
+}
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0)
 const fmtToPar = (n: number) => (n === 0 ? 'E' : n > 0 ? `+${n}` : `${n}`)
 function scoreClass(s: number | null | undefined, par: number) {

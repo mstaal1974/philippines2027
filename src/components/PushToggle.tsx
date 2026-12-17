@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from './Icon'
 import { pushState, enablePush, disablePush, type PushState } from '../lib/push'
 
 const help: Record<PushState, string> = {
@@ -35,7 +36,7 @@ export default function PushToggle() {
   return (
     <section className="panel pushpanel">
       <div className="row gap">
-        <h2 className="h-sm grow" style={{ margin: 0 }}>🔔 Notifications</h2>
+        <h2 className="h-sm grow row" style={{ margin: 0, gap: 8 }}><Icon name="bell" size={20} />Notifications</h2>
         {(state === 'on' || state === 'off') && (
           <button className={`btn sm ${state === 'on' ? 'ghost' : 'primary'}`} onClick={toggle} disabled={busy}>
             {busy ? '…' : state === 'on' ? 'Turn off' : 'Turn on'}
