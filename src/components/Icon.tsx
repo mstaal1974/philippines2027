@@ -1,5 +1,5 @@
 import {
-  BedDouble, Bell, Calendar, Car, ChartColumn, ChevronDown, ChevronLeft, ChevronRight, Circle, Clock, FileText,
+  ArrowDownUp, Banknote, BedDouble, Bell, Calendar, Car, ChartColumn, ChevronDown, ChevronLeft, ChevronRight, Circle, Clock, FileText,
   FlagTriangleRight, LocateFixed, MapPin, Martini, MessageCircle, Minus, Navigation, Plane, Plus, SendHorizontal,
   Share, Sun, Trophy, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, CloudSunRain, X, User, Users, UtensilsCrossed, type LucideIcon,
 } from 'lucide-react'
@@ -7,6 +7,8 @@ import {
 /** One outline icon set (Lucide) for the whole app, looked up by a short name. */
 const icons: Record<string, LucideIcon> = {
   calendar: Calendar,
+  money: Banknote,
+  swap: ArrowDownUp,
   chat: MessageCircle,
   flag: FlagTriangleRight,
   trophy: Trophy,
